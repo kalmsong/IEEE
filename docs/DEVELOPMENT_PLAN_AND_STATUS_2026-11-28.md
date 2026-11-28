@@ -18,6 +18,15 @@ Question + Source IDs / Context
 
 **목표의 경계:** 질문마다 Python 코드를 수동으로 작성하거나 정답을 하드코딩하지 않는다. LLM은 수치 계산기가 아니라, 원천자료·전문 도구의 선택과 결과 설명을 맡는다. 계산 불가능하면 추측 대신 검증되지 않은 이유를 기록한다.
 
+## 1A. 로컬 폴더 운영 원칙 (2026-11-28 추가)
+- `Documents/IEEE/data/`: 공식 데이터·압축 해제 원본(읽기 전용). `SourceManifest.csv`와 `sources/`의 기준 경로.
+- `Documents/IEEE/outputs/`: 기존 실험용 노트북, `train_tools.py`, 시작 스크립트 및 과거 검증 로그(보존).
+- `Documents/IEEE/work/`: 기존 Python 가상환경, 로컬 Ollama·Qwen 모델, 임시 실행기(보존).
+- **`Documents/IEEE/solution/`**: 새 범용 엔진 전용. `source_catalog.py`, `generic_gis.py`, `tests/`, README, 향후 질문 라우터·출제별 답변 생성기·재현 스크립트.
+- **`Documents/IEEE/results/`**: 새 엔진의 계산 로그, Train 재평가 및 최종 `Submission.md` 산출물(향후).
+- 기존 `outputs/train_tools.py`는 회귀 검증이 끝날 때까지 덮어쓰지 않는다. 별도 `solution/`의 코드를 Jupyter에서 호출할 때는 Python import 경로에 해당 폴더를 추가한다.
+- 초기 대회 제출물은 `Submission.md`이다. `solution/` 코드는 상위권 재현성 검증 또는 별도 요청 시 제출할 수 있게 준비한다.
+
 ## 2. 검증된 것과 미완료
 
 | 기능 | 확인된 사실 | 제한 및 다음 과제 |
