@@ -98,6 +98,14 @@ Question + Source IDs / Context
 - **개발 환경:** 실제 파일이 아닌 인공 데이터 기반 **57/57** 단위 테스트 통과. 기존 GIS·CSV 테스트도 유지됨. 실제 Qwen과 원천자료의 v0.7 재실행은 **아직**.
 - **검증 방법:** `solution/verify_date.py`가 실패한 날짜 질문 하나만 실행, Qwen 계획과 보정 필터를 기록하고 원본 CSV의 `made_date`, `confirmed_date` 값을 독립적으로 재계산·대조. 실데이터 결과 확인 후 상태 업데이트 필요.
 
+## 2G. v0.7 실제 실험 실패 → v0.8 식별자 열 수정 (2026-11-28)
+- **v0.7 로컬 실험 결과:** TPO453 날짜 경과일 질문에서 `Model used an unverified column for identifier 'TPO453'` 안전 중단. 원본 CSV의 `reference=TPO453`은 한 행에서 실제 확인했지만, 모델이 선택한 전체 JSON 계획은 실패 당시 출력되지 않아 **틀린 열의 정확한 이름은 미확정**. Jupyter의 `SystemExit:1`은 진단기가 실패를 표시하며 종료한 결과이지 별도 계산 오류가 아님.
+- **v0.8 수정:** Qwen 계획에 식별자 값은 맞지만 열 이름이 원본과 다를 경우, 선택한 **동일 CSV**에서 그 식별자 값이 단 하나의 열에 정확히 존재하는지를 확인한 뒤 열만 보정한다. `model_choice`(변경하지 않은 원본), `corrected_filters`(전후·이유), `effective_filters`, `routing_mode=source_verified_filter_column_corrected`에 보정 사실을 공개한다.
+- 질문과 다른 값·복수 일치 열·존재하지 않는 식별자·중복된 잘못된 모델 필터는 자동 보정하지 않고 중단한다. 날짜 값/일수를 미리 코드에 넣지 않는다.
+- `verify_date.py`는 실패 시에도 Qwen의 **실제 원본 계획을 먼저 출력**하도록 수정. 성공 시 원본 CSV의 작성일·확인일을 별도로 파싱해 Python 계산일수와 대조함.
+- **개발 환경에서 인공 GIS/CSV 기준 61/61 단위 테스트 통과. 실제 Mac + 로컬 Qwen + 원본 날짜 계산 v0.8 검증은 미완료**. 따라서 TPO453 문제 해결 성공으로 아직 집계하지 않음.
+- 코드 위치: 개인 `Documents/IEEE/solution`용 ZIP. 기존 `train_tools.py`, AIRTECT 운영 코드 및 원천자료는 수정하지 않음.
+
 ## 3. 일정 및 완료 기준
 | 기한 | 우선 목표 | 완료 판정 |
 |---|---|---|
