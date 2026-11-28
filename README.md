@@ -30,6 +30,7 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 | **[GENIE 핵심 Q&A·사전 테스트](docs/GENIE_QA_AND_TEST_PLAN.md)** | Zindi와 GENIE의 시점·역할 구분, 도시특화 AI 시스템, 실제 테스트 방법 |
 | [근거 및 출처](docs/SOURCE_REGISTER.md) | 공식 URL, 확인 수준, 조사일 |
 | [결정 및 다음 단계](docs/DECISIONS.md) | 확정사항·미결사항·우선 확인 사항 |
+| **[기술 개발목표·검증현황·제출 준비 로드맵](docs/DEVELOPMENT_PLAN_AND_STATUS_2026-11-28.md)** | 범용 자료 카탈로그·GIS 도구, Train/Test 구분, 11/30·12/03·12/13 일정, 자료 신청 및 차별화 전략 |
 | [공개 저장소 운영 원칙](docs/PUBLIC_REPO_POLICY.md) | 비공개 코드·도시 데이터·시험 파일 관리 원칙 |
 
 ## 특히 구분해야 할 세 가지
