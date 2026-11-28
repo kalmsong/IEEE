@@ -13,9 +13,10 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 - **[v1.2 — 도시특화 AI Q&A + GENIE 사전 테스트](presentations/GenAI_for_Good_Kickoff_v1.2.html)**: 총 31장. 기존 29장 보존, 제안 대상과 기술평가의 구분 및 최소 GENIE 검증 범위 2장 추가.
 - **[v1.3 — 제출물·검증 결과·도시 제안](presentations/GenAI_for_Good_Kickoff_v1.3.html)**: 총 34장. 교수님 보고용 결과 중심 3장 추가. [바로 보기](https://kalmsong.github.io/IEEE/#slide-31).
 - **[교수님 발표 v1.4 — 실험결과·배점·두 도시 제안 목업](presentations/GenAI_for_Good_Professor_Brief_v1.4.html)**: 14장. 최신 Pages 첫 화면과 동일. 기존 34장 v1.3은 백업.
+- **[v1.5 — 도시 소개·제안서 문안 예시·자료 관리](presentations/GenAI_for_Good_Proposal_Review_v1.5.html)**: 20장. 공개 메인 페이지와 동일, 대화식 표현을 실무형 문구로 교정. 기존 v1.4 보존.
 - [변경 이력](presentations/CHANGELOG.md)
 
-**현재 Pages 최신 공개 버전은 교수님용 v1.4(14장)**입니다. 최신 발표자료는 저장소 루트 `index.html`에 별도 게시하며, 버전이 확정되면 해당 HTML을 `presentations/`에 보관합니다. HTML 파일은 브라우저에서 열어 한 장씩 넘기는 형식입니다. 키보드 방향키, 하단 이전·다음, 전체 목차를 지원합니다.
+**현재 Pages 최신 공개 버전은 v1.5(20장) 기술·도시제안 검토본**입니다. 최신 발표자료는 저장소 루트 `index.html`에 별도 게시하며, 버전이 확정되면 해당 HTML을 `presentations/`에 보관합니다. HTML 파일은 브라우저에서 열어 한 장씩 넘기는 형식입니다. 키보드 방향키, 하단 이전·다음, 전체 목차를 지원합니다.
 
 ## 연구 및 의사결정 자료
 
@@ -35,7 +36,7 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 1. **도시 과제**: 스코페(녹지대장) 또는 리브네(에너지 개선 컨설팅) 등 도시 1곳의 실제 업무 문제 해결.
 2. **1차 지원**: IEEE 서술형 제안서 + Zindi 600문항 Markdown 답안. 기술시험은 노트북 제출이 아니며, 코드 재현성은 별도로 검증됨. 도시용 웹서비스의 완성은 첫 접수 시 필수 아님.
-3. **GENIE.AI**: 도시용 AI의 공통 오픈소스 기반. IEEE 현행 모집페이지 기준 활용 **필수**로 안내. 1차 제안서는 적용 계획, Zindi 시험에서는 사용 요구 없음. 전용 Colima VM에서 프런트엔드만 실행 검증. 전체 백엔드/AI 구성은 아직 미검증.
+3. **GENIE.AI**: 도시용 AI의 공통 오픈소스 기반. IEEE 공식 FAQ는 사용 필수, 모집페이지는 강력 권장으로 표기. 최종 조건 확인 필요. 1차 제안서는 적용 계획, Zindi 시험에서는 사용 요구 없음. 전용 Colima VM에서 프런트엔드만 실행 검증. 전체 백엔드/AI 구성은 아직 미검증.
 
 ## 공식 자료
 
