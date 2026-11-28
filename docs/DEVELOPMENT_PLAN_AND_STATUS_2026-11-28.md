@@ -115,6 +115,16 @@ Question + Source IDs / Context
 - 유지 원칙: 문제별 정답 상수 하드코딩 금지, 원본 데이터 읽기 전용, AIRTECT와 분리, Test 답안과 원천자료를 공개 GitHub에 업로드하지 않음.
 - 다음 의사결정: 동일 TPO 질문을 v0.9 한 번 검증한 뒤, 반복적인 특정 사례 패치보다 **질문-작업 계약 / 원본 데이터 스키마 / 도구 선택 평가를 구분한 9개 Train 유형 진단표**로 범위를 확장.
 
+## 2I. v0.9 실모델 계획 성공·도구 필터 검증 실패 → v1.0 정규화 (2026-11-28)
+
+- **Mac 실측 v0.9:** TPO453 조회 파일에서 `reference=TPO453` 1행, `made_date=2018-04-20`, `confirmed_date=2018-05-25` 확인. 별도 달력 계산상 두 날짜 차이는 **35일**(시작일 제외).
+- **Qwen 원본 계획:** `operation=table_date_difference`, `source_id=SRC_5b6ce878f23c`, `filters=[{column:reference, equals:TPO453, match_count:1}]`, 시작/종료 `made_date`/`confirmed_date`, 형식 `%Y-%m-%d`. 이전 v0.8과 달리 **자료·연산·열 선택은 정확**했음.
+- **실패 지점:** 계산용 `table_tools._validate_filters`는 각 필터를 `{column, equals}`로만 허용. Qwen이 후보 설명의 `match_count`를 실수로 복사해 `Each filter must contain only 'column' and 'equals'`로 중단. **v0.9 엔진 경과일 계산은 아직 통과하지 못함.**
+- **v1.0 수정:** 실행 전 모델 필터에서 `match_count` 설명 메타데이터만 분리하고 `stripped_model_metadata`에 기록. 원본 `model_choice` 보존, 실제 실행 필터에만 엄격한 두 필드 적용. 모델 건수는 계산 결과로 사용하지 않고 SourceManifest 기반 원본 조회의 검증 건수와 별개로 기록. 예상하지 못한 필터 키는 계속 차단. 잘못된 날짜 필드/식별자 복구 로직은 유지.
+- **독립 합성 테스트 69/69 통과**, v0.9 실측 문제를 모사한 메타데이터 포함 필터, 모델이 잘못 주장한 건수, 알 수 없는 필드 거부, 잘못된 열 보정 테스트 포함.
+- **v1.0 실제 Mac 재실행 미완료.** 성공 기준은 `table_date_difference` 엔진 결과 `made_date=2018-04-20` → `confirmed_date=2018-05-25`, **35일**, 원본 CSV 독립 대조 통과. 해당 결과 전에는 날짜 문제를 성공으로 집계하지 않음.
+- 재실행: `IEEE/solution`에 v1.0을 병합하고 Jupyter Kernel Restart 후 `solution/verify_date.py` 재실행. Qwen 원본/메타데이터 제거/실제 필터/원본 재계산을 함께 확인.
+
 ## 3. 일정 및 완료 기준
 | 기한 | 우선 목표 | 완료 판정 |
 |---|---|---|
