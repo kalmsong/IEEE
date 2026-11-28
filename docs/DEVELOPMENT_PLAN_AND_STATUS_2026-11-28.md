@@ -125,6 +125,24 @@ Question + Source IDs / Context
 - **v1.0 실제 Mac 재실행 미완료.** 성공 기준은 `table_date_difference` 엔진 결과 `made_date=2018-04-20` → `confirmed_date=2018-05-25`, **35일**, 원본 CSV 독립 대조 통과. 해당 결과 전에는 날짜 문제를 성공으로 집계하지 않음.
 - 재실행: `IEEE/solution`에 v1.0을 병합하고 Jupyter Kernel Restart 후 `solution/verify_date.py` 재실행. Qwen 원본/메타데이터 제거/실제 필터/원본 재계산을 함께 확인.
 
+## 2J. v1.0 실측 완료, v1.1 XLSX·ODS·GeoPackage 확장 (2026-11-28)
+
+### 실제 맥북에서 확인된 v1.0 결과
+- `trees-dataset-2026-06-23.csv`에서 `reference=TPO453`은 정확히 1행. `made_date=2018-04-20`, `confirmed_date=2018-05-25`.
+- 실제 Qwen 계획: `table_date_difference`, 정확한 Source_ID·필터·날짜 필드 선택. `routing_mode=model_choice_validated_schema_and_rows`; 필터·날짜 필드 자동 보정 없음.
+- 원본 CSV와 Python 엔진의 경과일 **35일**(시작일 제외) 독립 대조 통과. 따라서 **GIS 면적 + CSV 날짜**라는 Train 유형 2개를 실제 로컬 파이프라인으로 검증 완료. 추가 예제 CSV 행 수 450건도 별도 통과.
+- 남은 Train 7개 유형까지 자동 해결했다고 주장할 수 없음.
+
+### v1.1 개발 파일 및 테스트
+- 새 `solution/workbook_tools.py`: XLSX와 ODS ZIP/XML을 **읽기 전용으로** 열어 시트·셀·레이블 검색 및 정확한 A1 주소를 반환. 차이·증가율·비중·백분율포인트·합계·비율·복수 항목 증가 순위를 **실제 셀 값으로 계산**. 임의 실행 코드/수식 생성 금지.
+- **XLSX는 저장된 수치 캐시의 소수 정밀도**, **ODS는 저장된 `text:p` 표시 문자열**을 사용하도록 명시적으로 분리. `[z]`/빈값을 0으로 변환하지 않고 거부. ODS의 스타일만으로 렌더된 표시값은 XML 텍스트와 다를 수 있으므로 LibreOffice의 실제 화면 표시와 별도 대조 필요.
+- 새 `solution/gpkg_compare.py`: CSV와 GeoPackage의 기준열을 읽기 전용으로 조회해 값 집합 차이·중복·누락을 판단. 실제 참조값 비교는 독립적인 검증 스크립트에서 실행.
+- 새 `solution/verify_workbooks.py`: 실제 Train의 에너지 `.xlsx`, 교통 `.ods`, `[z]` 사례, 수목 `.csv`↔`.gpkg` 원천자료를 이용하는 4개 검사. **검증 스크립트에만 Train 근거 셀 주소가 명시됨**; 도구 내부에는 답/셀 주소 하드코딩 없음.
+- 기존 GIS/CSV 단위 테스트 보존 + 합성 XLSX/ODS/GeoPackage 데이터 테스트. **89/89 자동 테스트 통과**(기존 69 + 신규 20).
+- **검증 한계:** 89건은 합성 파일·가짜 입력 기반 자동 테스트이며, 실제 맥북의 XLSX·ODS·GPKG 원천파일 4개 검사는 사용자 Jupyter 재실행 전이다. ODS의 앱 화면 표시값과 XML 텍스트의 동일성도 미확인. 이 결과만으로 신규 7문항의 정답 처리를 주장하지 않는다.
+- **최우선 다음 단계:** v1.1 파일을 맥 `~/Documents/IEEE/solution`에 병합 → Jupyter 커널 재시작 → `runpy.run_path(str(project / "solution" / "verify_workbooks.py"), run_name="__main__");` 실행하여 4개 결과 확인 → 차이가 나면 원본 셀/시트/값 정책별 원인 파악.
+- **그다음 개발:** 헤더·시트·셀 의미를 이용한 **질문 → Workbook 셀 주소/계산식 선택 라우터**와 질문의 연산 적합성 검증, CSV-GPKG 비교 라우터 추가. 실제 Train 9문항 전원 같은 엔진으로 자동 재실행은 후속 목표.
+
 ## 3. 일정 및 완료 기준
 | 기한 | 우선 목표 | 완료 판정 |
 |---|---|---|
