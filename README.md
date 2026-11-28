@@ -2,7 +2,7 @@
 
 IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edition (2026–2027)** 참가 검토를 위한 공개 리서치·킥오프 저장소입니다.
 
-> **상태 (2026-11-12): 조사 및 참가 검토 중.** IEEE 지원서 제출·GENIE 설치·서비스 구현은 아직 수행하지 않았습니다. 기술평가 파일 일부는 대화 내 수령·검토했지만 공식 답안 제출 여부는 확인되지 않았습니다. 이 저장소는 IEEE/UNDP의 공식 저장소가 아닙니다.
+> **상태 (2026-11-28): 연구·검증 진행 중.** Work에서 Zindi 원천자료 188개 무결성 검사 및 Train 9문항 재현·노트북 실행을 보고했고, 첨부된 실행 노트북·연습 답안에서 코드 10셀 실행 기록/9개 답변·근거를 확인했습니다. Test 600문항 답안과 공식 점수는 **아직 없습니다**. GENIE는 프런트엔드 시연만 확인됐고 전체 서비스는 미검증입니다. 이 저장소는 IEEE/UNDP의 공식 저장소가 아닙니다.
 
 ## 킥오프 발표자료
 
@@ -10,15 +10,15 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 - **[v1 — 확정 백업](presentations/GenAI_for_Good_Kickoff_v1.html)**: v0.2와 v0.3을 병합했던 원본 27장. 내용·구조를 수정하지 않고 보존.
 - **[v1.1 — 편집 작업본](presentations/GenAI_for_Good_Kickoff_v1.1.html)**: 기존 27장 유지 + 근거 기반 2장 추가. 순서 재배치, 장수 및 내비게이션 개선, 비공개 Zindi 데이터에 대한 표현 정정.
-- **[v1.2 — 도시특화 AI Q&A + GENIE 사전 테스트](presentations/GenAI_for_Good_Kickoff_v1.2.html)**: 총 31장. 기존 29장 보존, 제안 대상과 기술평가의 구분 및 최소 GENIE 검증 범위 2장 추가.\n- [변경 이력](presentations/CHANGELOG.md)
+- **[v1.2 — 도시특화 AI Q&A + GENIE 사전 테스트](presentations/GenAI_for_Good_Kickoff_v1.2.html)**: 총 31장. 기존 29장 보존, 제안 대상과 기술평가의 구분 및 최소 GENIE 검증 범위 2장 추가.\n- **[v1.3 — 제출물·검증 결과·도시 제안](presentations/GenAI_for_Good_Kickoff_v1.3.html)**: 총 34장. 교수님 보고용 결과 중심 3장 추가. [바로 보기](https://kalmsong.github.io/IEEE/#slide-31).\n- [변경 이력](presentations/CHANGELOG.md)
 
-**현재 Pages 최신 공개 버전은 v1.2**입니다. 최신 발표자료는 저장소 루트 `index.html`에 별도 게시하며, 버전이 확정되면 해당 HTML을 `presentations/`에 보관합니다. HTML 파일은 브라우저에서 열어 한 장씩 넘기는 형식입니다. 키보드 방향키, 하단 이전·다음, 전체 목차를 지원합니다.
+**현재 Pages 최신 공개 버전은 v1.3**입니다. 최신 발표자료는 저장소 루트 `index.html`에 별도 게시하며, 버전이 확정되면 해당 HTML을 `presentations/`에 보관합니다. HTML 파일은 브라우저에서 열어 한 장씩 넘기는 형식입니다. 키보드 방향키, 하단 이전·다음, 전체 목차를 지원합니다.
 
 ## 연구 및 의사결정 자료
 
 | 자료 | 설명 |
 |---|---|
-| [공모전 개요](docs/PROGRAM_BRIEF.md) | 목적, 제출물, 지원·심사 과정, 일정 |
+| [공모전 개요](docs/PROGRAM_BRIEF.md) | 목적, 제출물, 지원·심사 과정, 일정 |\n| **[교수님 보고용 핵심 브리핑](docs/PROFESSOR_BRIEF_2026-12-03.md)** | 12월 3일 결과 중심 3분 발표 순서·시연 포인트·검증 한계 |
 | [도시 과제 분석](docs/CITY_USE_CASES.md) | 스코페·리브네의 최소 필수기능, 데이터 제공 상태, 개발 위험 |
 | [Zindi 기술시험](docs/ZINDI_ASSESSMENT.md) | 제공 파일 목록, 모델·도구 제한, 평가 및 코드 재현성 |
 | [GENIE와 시스템 설계](docs/GENIE_ARCHITECTURE.md) | GENIE·언어모델·ADK·도시 전문도구의 역할 분리 |\n| **[GENIE 핵심 Q&A·사전 테스트](docs/GENIE_QA_AND_TEST_PLAN.md)** | Zindi와 GENIE의 시점·역할 구분, 도시특화 AI 시스템, 실제 테스트 방법 |
@@ -29,7 +29,7 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 ## 특히 구분해야 할 세 가지
 
 1. **도시 과제**: 스코페(녹지대장) 또는 리브네(에너지 개선 컨설팅) 등 도시 1곳의 실제 업무 문제 해결.
-2. **1차 지원**: IEEE 제안서 + Zindi 공통 기술시험. 도시용 웹서비스의 완성은 첫 접수 시 필수 아님.
+2. **1차 지원**: IEEE 서술형 제안서 + Zindi 600문항 Markdown 답안. 기술시험은 노트북 제출이 아니며, 코드 재현성은 별도로 검증됨. 도시용 웹서비스의 완성은 첫 접수 시 필수 아님.
 3. **GENIE.AI**: 도시용 AI의 공통 오픈소스 기반. IEEE 현행 모집페이지 기준 활용 **필수**로 안내. 1차 제안서는 적용 계획, Zindi 시험에서는 사용 요구 없음. 아직 로컬 실설치 전.
 
 ## 공식 자료
