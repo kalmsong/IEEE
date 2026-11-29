@@ -18,6 +18,10 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 **현재 Pages 메인은 v1.4(14장) 안정본으로 복귀했습니다.** v1.5(20장)는 발표 구성·문체 재검토 전까지 별도 참고본으로만 보존합니다. 최신 발표자료는 저장소 루트 `index.html`에 별도 게시하며, 버전이 확정되면 해당 HTML을 `presentations/`에 보관합니다. HTML 파일은 브라우저에서 열어 한 장씩 넘기는 형식입니다. 키보드 방향키, 하단 이전·다음, 전체 목차를 지원합니다.
 
+## 2026-11-29 기술평가 이어받기
+
+- **[최신 실행 상태·Train 7문항 미지원 원인 분석 순서](docs/IEEE_PROGRESS_2026-11-29.md)**: 사용자 제공 AUDIT 600 Test 분류/9 Train 실행 로그 기준. 정확도와 분류를 혼동하지 않으며, 로컬 코드 수정·재실행은 별도 미완료로 명시.
+
 ## 연구 및 의사결정 자료
 
 | 자료 | 설명 |
