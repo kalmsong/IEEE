@@ -1,0 +1,82 @@
+# IEEE 기술평가 — 2026-11-29 실행 인수인계
+
+**목적:** 긴 대화 종료 후 `~/Documents/IEEE` 로컬 작업의 상태와 다음 검증을 연속적으로 유지한다.  
+**상태의 출처:** 사용자 제공 2026-11-29 터미널 AUDIT 출력. 로컬 결과 파일 및 소스코드를 이 기록 작성 시점에 독립적으로 열람하거나 재실행하지는 못했다.  
+**기존 상세 기록:** [기술 개발계획 및 검증현황](DEVELOPMENT_PLAN_AND_STATUS_2026-11-28.md).  
+**보안:** 이 파일에는 공개 배포가 허용되지 않은 Zindi 문항 원문, 정답, 원천 데이터, 개인 경로 이외의 비공개 정보, 키/토큰을 포함하지 않는다.
+
+## A. 최신 실행 결과
+
+| 항목 | 로그상 결과 | 의미 |
+| --- | --- | --- |
+| Test | 600문항 / 161개 사례 | 메타데이터/업무 준비도 분류. **정답 600개 생성이 아님** |
+| Train | 9문항 / 3개 사례 | 공개된 정답과 비교할 수 있는 개발용 문항 |
+| Train computed | 2 | 기존 GIS 면적·CSV 날짜 유형으로 라우팅된 계산 실행 |
+| Train unsupported_router | 7 | 현재 통합 라우터에서 미지원. 오답 7개와 동일하지 않음 |
+| Train reference_checks_pass | 2 | 실행된 2문항의 정답 비교 통과 |
+| Train not_evaluated | 7 | 실행 결과가 없어 정답 비교 불가 |
+| 결과 디렉터리 | `/Users/suheon/Documents/IEEE/results` | 실제 파일 내용 미재검증 |
+
+Test 분류 분포(합계 600):
+- `document_evidence`: 56
+- `mixed_or_unknown`: 344
+- `specialized_or_mixed`: 92
+- `workbook_analysis`: 108
+
+**해석:** 2/9는 현재 확인된 Train 정답 비교 통과 건수이며, 22.2%를 전체 문제의 정확도로 일반화할 수 없다. Test 600문항에는 정답/성공률 정보가 없으며, 분류 결과를 정답·유사 정답·튜닝 레이블로 사용하지 않는다. `mixed_or_unknown` 344건(57.3%) 또한 실패 건수가 아니다.
+
+## B. 현재 구현 및 이전 기록과의 관계
+
+- 2026-11-28 개발 기록의 v1.2에는 `case_index.py`, `question_planner.py`, `run_train.py`, `evaluation.py`, `run_pipeline.py` 및 결과 파일 다섯 종류가 기술돼 있다.
+- 위 AUDIT 출력은 통합 파이프라인 실행과 양립하지만, **실행 파일의 정확한 커밋/해시와 개별 결과 행은 로그에 없으므로 동일 버전임을 확인하지 않았다.**
+- v1.2 개발 기록에 있는 98/98은 합성/회귀 테스트 수치다. 실제 Train 9문항 검증 결과로 대체해서는 안 된다.
+- 앞서 작성된 “v1.2 로컬 실행 전”이라는 기록은 이번 AUDIT 실행 이후 현재 상태를 완전히 나타내지 못한다. 실제 실행 로그로 업데이트하되, 코드 배포 및 재현성은 별도 검증한다.
+- 공개 `kalmsong/IEEE` 저장소는 발표·연구·기술 기록 중심이다. 로컬 `solution` 실제 실행 소스나 `results` 출력물은 이 저장소에 없어 GitHub 문서만으로 미지원 7건을 패치할 수 없다.
+
+## C. 다음 개발 순서
+
+### 1 — Train 7건 원인표 확정 (가장 먼저)
+
+개인 Mac에서 `results/train_evaluation.csv`와 `results/train_trace.jsonl`을 열어, 각 미지원 문항에 대해 **Case_ID, source 확장자, 요구 연산, 현재 라우팅 상태, 관련 도구 함수, 미지원 이유**를 정리한다. 문제 원문·정답을 공개 GitHub에 복사하지 않는다. 미지원 7건이 정확히 어떤 형식 조합인지 확인하기 전에는 6개 Workbook + 1개 CSV↔GPKG 등으로 확정하지 않는다.
+
+검토 대상 파일:
+- `solution/question_planner.py`, `solution/run_train.py`, `solution/evaluation.py`
+- `solution/workbook_tools.py`, `solution/gpkg_compare.py`
+- `solution/verify_workbooks.py`, `solution/tests/`
+- `results/train_evaluation.csv`, `results/train_trace.jsonl`
+- `data/SourceManifest.csv` (원본은 읽기 전용)
+
+### 2 — Workbook 라우터 연결
+
+이미 구현한 XLSX/ODS 판독기와 계산기를 다시 쓰고, 질문 → 원천 파일 → 시트/열/행/셀 → 산식 → 답변/근거로 연결한다. 모델 출력으로 만든 가상의 셀 주소를 신뢰하지 않는다. 실제 원천 값/행·열 구조 검증 후에만 계산한다. 저장된 값과 화면 표시값 차이, 억제값 `[z]`, 단위/증가율/백분율포인트를 별도 검증한다. 문제별 정답 또는 셀 주소를 일반 실행기 안에 하드코딩하지 않는다.
+
+### 3 — CSV ↔ GeoPackage 비교 연결
+
+CSV와 GPKG의 실제 필드/키를 확인하고, 중복·누락·정규화 정책을 명시해 읽기 전용 비교를 수행한다. CRS/geometry 보정 또는 원본 수정으로 결과를 맞추지 않는다. 근거에는 Source_ID, 파일명, 선택 키, 비교 집합 및 누락 건수를 남긴다.
+
+### 4 — Train 9문항 통합 재실행
+
+- 모델: 대회 허용 단일 오픈 생성 모델(기존 Qwen3:1.7b), 최대 호출·토큰 예산 기록.
+- 계산 도구 출력과 LLM 설명을 분리. 정답은 **추론 이후**에만 비교.
+- 문항마다 `computed / unsupported_router / errored / reference_checks_pass / failed` 등을 구분해 기록.
+- 확인 항목: 숫자·단위·좌표계·시트/셀·행/필터·근거 출처 및 원본 재계산.
+- 9문항 결과를 얻은 후에만 성공 여부 수치 갱신. 실패한 문항을 0이나 임의 설명으로 채우지 않음.
+
+### 5 — Test 600문항은 독립된 제출 파이프라인에서만
+
+기존 Test 메타데이터 분류는 구현 우선순위·실행 비용 예측에만 사용. **Test 데이터로 학습·튜닝·정답 스키마 유도·정답 추측을 하지 않는다.** 동일 일반 도구를 완성한 이후 원본 자료를 읽기 전용으로 처리하고 제출 형식/근거 유무/ID 중복만 사전 검수한다. 공식 점수는 실제 제출 결과로만 기록한다.
+
+## D. 현장 재현 체크리스트
+
+1. `~/Documents/IEEE/solution`의 버전과 수정 일시를 확인, 기존 `outputs/train_tools.py` 및 `data/` 원본은 유지.
+2. `results/`의 다섯 산출물(`case_index.csv`, `coverage_report.csv`, `coverage_summary.json`, `train_evaluation.csv`, `train_trace.jsonl`)의 생성·행 수·스키마를 확인.
+3. `verify_workbooks.py`의 실제 원천 파일 4개 검증 결과를 먼저 읽고, 실패 원인을 분리.
+4. 라우터 수정 후 통합 회귀 테스트와 Train 9문항 라이브 검증. 새 로그를 별도 타임스탬프 출력으로 보존.
+5. 새 결과를 이 문서에 근거와 함께 갱신하고 기존 독립 테스트 통과율과 혼동하지 않음.
+
+## E. 이번 기록 시점의 완료/미완료
+
+**완료:** GitHub 문서 및 공개 저장소 정책 검토, 사용자 제공 AUDIT 결과의 해석, 기술적 후속 작업·검증 기준 명시.  
+**미완료:** 개인 Mac의 `solution` 실제 파일 수정, 7건 라우터 구현, 새 코드 단위 테스트, Train 9건 재실행. 이들은 로컬 프로젝트 실행 접근 없이 완료했다고 표시하지 않는다.
+
+**다음 바로 할 일:** Mac 작업 환경에서 `solution/` 및 `results/`를 열어 7개 `unsupported_router` 행과 해당 라우팅 코드를 대조한다.
