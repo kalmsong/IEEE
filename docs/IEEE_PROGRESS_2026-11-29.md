@@ -80,3 +80,16 @@ CSV와 GPKG의 실제 필드/키를 확인하고, 중복·누락·정규화 정�
 **미완료:** 개인 Mac의 `solution` 실제 파일 수정, 7건 라우터 구현, 새 코드 단위 테스트, Train 9건 재실행. 이들은 로컬 프로젝트 실행 접근 없이 완료했다고 표시하지 않는다.
 
 **다음 바로 할 일:** Mac 작업 환경에서 `solution/` 및 `results/`를 열어 7개 `unsupported_router` 행과 해당 라우팅 코드를 대조한다.
+
+## F. 2026-11-29 후속 채팅에서 v1.3 시범 라우터 생성
+
+- 이전 대화의 실파일 **`IEEE_solution_v1.2.zip`**을 사용자 Library에서 확인하여 원본 소스를 기반으로 작업했다. 별도 코드 생성·검토·압축은 이 대화의 작업 컨테이너에서 수행했고, ZIP은 **현재 대화의 파일 첨부**로 전달한다.
+- `structured_planner.py`: 로컬 단일 Qwen3:1.7b에서 XLSX/ODS 및 CSV↔GPKG를 위한 제한 JSON 계획.
+- `workbook_router.py`: 질문 단어 ↔ Workbook 실제 시트·셀 및 라벨 히트; 계획의 셀 존재·원본 숫자 검증 후 계산.
+- `gpkg_router.py`: CSV 실제 헤더, GeoPackage 테이블·열 조회; 모델 계획의 Source_ID·필드를 원천 스키마와 대조 후 비교.
+- `run_train.py`에 새 두 라우터 연결. 모델이 어떤 셀을 지정했다고 의미적으로 정답인 것은 아니므로 **`computed_needs_manual_review`** 로 분리하고 모호성은 **`binding_unresolved`** 로 안전 중단한다.
+- **작성환경 합성/회귀 테스트 107/107 통과**, ZIP 압축 무결성 검사 통과. 실제 Mac Train 9문항, 실제 Qwen 호출, Workbook 표시값 대조는 **미실행/미검증**.
+- 산출 ZIP 파일명: **`IEEE_solution_v1.3.zip`**. ZIP SHA256: `2a20120db875e11cd4956d30f057debe4f45e5216f9d7e9346dcd7e1b7e37ecb`.
+- 설치: ZIP `solution/`만 기존 Mac `~/Documents/IEEE/solution`에 병합 → Jupyter Kernel Restart → `from run_pipeline import main; main(["--mode","all","--live-train"])`.
+- 재실행 후 `results/train_evaluation.csv` 및 `results/train_trace.jsonl`을 확인한다. 새 계산은 정답 검증과 별도로 표시되며 공식 Test는 튜닝하지 않는다.
+- 코드 ZIP 및 원천 데이터는 **공개 GitHub에 게시하지 않았다**. 본 문서는 공개 가능한 개발 진행 상태만 저장한다.
