@@ -93,3 +93,19 @@ CSV와 GPKG의 실제 필드/키를 확인하고, 중복·누락·정규화 정�
 - 설치: ZIP `solution/`만 기존 Mac `~/Documents/IEEE/solution`에 병합 → Jupyter Kernel Restart → `from run_pipeline import main; main(["--mode","all","--live-train"])`.
 - 재실행 후 `results/train_evaluation.csv` 및 `results/train_trace.jsonl`을 확인한다. 새 계산은 정답 검증과 별도로 표시되며 공식 Test는 튜닝하지 않는다.
 - 코드 ZIP 및 원천 데이터는 **공개 GitHub에 게시하지 않았다**. 본 문서는 공개 가능한 개발 진행 상태만 저장한다.
+
+## G. 2026-11-29 Mac v1.3 결과와 v1.4 진단 보강
+
+**사용자가 전달한 Mac 실제 로그 (v1.3):** Train 9문항 중 `computed=2`, `computed_needs_manual_review=1`, `binding_unresolved=6`. 정답 사후 검증은 `train_reference_checks_pass=2`, `requires_manual_review=1`, `not_evaluated=6`. Test 600문항의 분류(56/344/92/108)는 기존과 동일하며 정확도와 관계없다.
+
+**해석:** 신규 라우터가 1건 계산까지 진행됐지만 그 계산의 문제 의미·정답 일치는 미확인. 6건의 세부 오류 문구는 요약 로그에 없으므로 원인을 특정하지 않았다.
+
+**v1.4 코드 작업 (현재 대화 내 생성 ZIP, 공개 GitHub에는 코드 미게시):**
+- v1.3 실제 ZIP을 기반으로 `workbook_context.py`를 추가해 워크북 전체 실제 셀의 질문 용어 일치 라벨 검색 및 주변 행/열 근거를 제한 크기로 모델 후보에 추가. 존재하지 않는 셀을 생성하지 않으며 출처와 계산/의미 검증을 분리.
+- `workbook_router.py`·`gpkg_router.py`에서 후보 수·계획 단계·모델 원본 JSON을 진단 대상으로 기록하도록 확장.
+- `run_train.py`에서 오류가 난 Train 건도 `results/train_failures.jsonl`로 별도 기록하고, 원인 범주별 건수를 반환하도록 추가. 기준 정답과 문제 원문을 해당 오류 로그에 저장하지 않음.
+- `run_pipeline.py`는 실패 원인 범주 및 상세 파일 경로를 출력, Test 모델 호출은 여전히 없음.
+- 합성 자료 기준 전체 회귀/추가 **114/114 테스트 통과**. ZIP 무결성 검사 통과.
+- 산출 ZIP 이름: `IEEE_solution_v1.4.zip`; SHA256 `d7f1aee26684c6f02f0eb30da6bee6ddae558570624c8f9dc5ae9843aea99dda`. 개인 Mac의 실제 Qwen/Train 9문항 결과는 미재실행.
+
+**다음 확인:** ZIP `solution/`만 개인 Mac `~/Documents/IEEE/solution/`에 병합한 뒤 Kernel Restart, `from run_pipeline import main; main(["--mode", "all", "--live-train"])`로 실행. 화면의 `[TRAIN] 미해결 원인 분류`와 `results/train_failures.jsonl` 및 `train_evaluation.csv`의 원인 6건을 확인한 다음 특정 라우터 개선을 결정한다. Train 참조 정답은 추론 뒤에만 사용, Test 문제/자료로 튜닝하지 않는다.
