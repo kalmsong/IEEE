@@ -143,6 +143,21 @@ Question + Source IDs / Context
 - **최우선 다음 단계:** v1.1 파일을 맥 `~/Documents/IEEE/solution`에 병합 → Jupyter 커널 재시작 → `runpy.run_path(str(project / "solution" / "verify_workbooks.py"), run_name="__main__");` 실행하여 4개 결과 확인 → 차이가 나면 원본 셀/시트/값 정책별 원인 파악.
 - **그다음 개발:** 헤더·시트·셀 의미를 이용한 **질문 → Workbook 셀 주소/계산식 선택 라우터**와 질문의 연산 적합성 검증, CSV-GPKG 비교 라우터 추가. 실제 Train 9문항 전원 같은 엔진으로 자동 재실행은 후속 목표.
 
+## 2K. 2026-11-29 · v1.2 사례 색인·Train 평가 통합 실행기
+
+**배포 경계:** 로컬 `~/Documents/IEEE/solution/`용 ZIP 산출물. 공개 GitHub에는 **코드가 아닌 개발 현황만** 기록. 사용자의 Mac 원본 `solution` 폴더는 아직 v1.2로 자동 갱신되지 않았음. AIRTECT 서비스 및 `IEEE/data` 원본은 변경하지 않음.
+
+- 기존 v1.1 GIS·CSV·XLSX·ODS·GeoPackage 파서와 계산기 유지. 새로운 계산식을 임의로 추가하거나 Train 문제별 정답을 하드코딩하지 않음.
+- `case_index.py`: 분야·`Case_ID`별 소스 후보 색인. 제공된 Test.csv/SourceManifest.csv로 **600문항, 161개 사례**, Train.csv로 **9문항, 3개 사례** 재확인. Test 원천자료 읽기 범위·Train 원천자료 읽기 범위를 명시적으로 분리.
+- `question_planner.py`: 질문 문구·제공 파일 확장자에 기반한 보수적인 *규칙 기반 임시 업무 분류*; Test 질문은 생성 모델에 전송하지 않으며 학습·미세조정·pseudo-label로 사용하지 않음.
+- `run_train.py`, `evaluation.py`: 지원된 GIS 면적·CSV 날짜 작업만 기존 단일 Qwen3:1.7b + Python 도구에 연결. Train 기준답안은 **모든 추론이 끝난 후에만** 별도 로드하여 명시적인 수치·날짜·근거 요소를 비교. 그 외 문제는 `unsupported_router`로 남김. 아직 전 문항 동일 수준의 자동 정답 생성 없음.
+- `run_pipeline.py`: 진단을 한 번에 실행하여 개인 `IEEE/results`에 `case_index.csv`, `coverage_report.csv`, `coverage_summary.json`, `train_evaluation.csv`, `train_trace.jsonl`을 생성. Test 문제 원문이나 원천자료 자체는 보고서에 복제하지 않음.
+- **실제 제공된 Test 600문항에 대한 메타데이터 진단 결과(정답률 아님):** `workbook_analysis` 108, `document_evidence` 56, `specialized_or_mixed` 92, `mixed_or_unknown` 344. 질문 표현과 참고자료 확장자만으로 한 보수적 분류이므로 **344건은 실패 건수도, 풀이 불가능 건수도 아님**.
+- **실제 제공된 Train 9문항에 대한 실행 계획:** 기존 자연어 라우터로 Qwen 호출 가능한 유형 2개(GIS 면적·CSV 날짜), 셀 바인딩·복수 파일 분석 연결이 필요한 7개. **v1.2 로컬 실제 Qwen 호출 결과는 아직 사용자 Mac에서 재실행 전**; 이전 v1.0에서 확인한 2개 Train 유형의 성공과 구분.
+- **새 통합 회귀 테스트 98/98 통과:** v1.1의 89개 테스트 + 신규 9개(분리·색인·사후평가·보고서/경로 정책·합성 데이터 라이브 실행). 실제 원본 188개 중의 XLSX/ODS/GPKG 신규 4개 현장 검증은 사용자 실행 전.
+- **사용방법:** v1.2 ZIP의 `solution` 내용만 Mac `IEEE/solution`에 병합, Kernel Restart, Jupyter에서 `from run_pipeline import main; main(["--mode","all","--live-train"])` 호출. Qwen 응답 실패는 개별 행에 오류로 기록하고 나머지 진단은 계속 진행.
+- **다음 결정:** 각 161개 사례의 공통 읽기/검색을 고도화하고 `mixed_or_unknown`부터 자료의 핵심 형태·질문 연산을 정확히 파악. 다음으로 문서 추출·근거 검색, XLSX/ODS 자동 셀 선택, CSV↔GeoPackage 자연어 매핑을 우선 검토. 무엇을 개발하든 Train 재현성 측정과 공식 Test 제출의 실제 점수를 분리 기록할 것.
+
 ## 3. 일정 및 완료 기준
 | 기한 | 우선 목표 | 완료 판정 |
 |---|---|---|
