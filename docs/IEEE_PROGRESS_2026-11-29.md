@@ -145,3 +145,21 @@ CSV와 GPKG의 실제 필드/키를 확인하고, 중복·누락·정규화 정�
 - **납품 상태.** `IEEE_solution_v1.6.zip`에 독립 실행 소스, 검증 실행기, 설명, 도시 비교와 제안 초안을 묶었다. 기존 Mac 프로젝트 및 공식 데이터 파일은 그대로 유지했다. Markdown 작성기는 완성된 답안 JSON과 허용 출처를 검사하며 Train 형식 검사를 통과했다. 실제 Test 600문항의 답안 생성·채점·제출은 진행하지 않았다.
 - **도시 제안.** [스코페](https://ieeeht.org/wp-content/uploads/2026/11/GAI4GC-Cities-Edition-Use-Case-Green-Infrastructure-AI-Assistant-Skopje-North-Macedonia.pdf)와 [리브네](https://ieeeht.org/wp-content/uploads/2026/11/GAI4GC-Cities-Edition-Use-Case-Energy-Advisory-AI-Assistant-Rivne-Ukraine.pdf)를 비교했다. 스코페를 우선 검토하며, 비식별 허가·조경 자료와 같은 필지의 녹지대장 추출본을 확보할 수 있는지 먼저 확인한다. GENIE.AI 적용과 담당자 승인 절차를 담은 영문 제안 초안을 마련했다. 도시는 최종 확정 전이다.
 - **다음 과제.** 이 Train 경로를 Mac의 기존 Ollama에서 재현한다. 문서·다른 자료형용 도구와 근거 검사를 확장하고, 엔진과 생성 토큰 예산을 고정한 뒤 공식 Test에 독립 추론만 실행한다. 두 제출물은 별도로 마무리한다. [Zindi 규칙](https://zindi.world/competitions/GenAI-for-Good-Challenge)
+
+
+## J. 2026-11-30 Ollama 재현 및 Test 전수 추론
+
+| 항목 | 결과 |
+| --- | --- |
+| Mac Ollama + Qwen3:1.7b로 Train 참조 재검증 | 9/9 |
+| 회귀·합성 검사 | 117/117 |
+| Test 공식 ID 처리 | 600/600 |
+| 답안 후보·근거 생성 | 520건 (원문 인용 514, 검증된 CSV 선택 6) |
+| 답·근거 확보 실패 | 80건 |
+| 사용량 | 호출 또는 호출 예약 947회 합산, 질문당 최대 4회·1,606 생성 또는 예약 토큰 |
+| 참조 원천 파일 | 161개, 해당 원천 파일 누락 0 |
+
+- v1.7은 235건 처리 뒤 Ollama 연결이 끊겼다. 같은 모델과 공식 입력을 고정해 v1.8에서 1차의 근거 연결이 보존된 후보 및 사용량을 이어받았다. 확장 엔진의 새 경로는 Train과 합성 자료로 개발·검증했다. Test는 추론 전용으로 처리했으며, 질문·원천·코드·모델 파일 해시로 실행을 고정했다. 패키지와 실행 코드의 해시가 일치함을 확인했다.
+- 텍스트·HTML·PDF·DOCX 근거 추출에 JSON·XML·GeoJSON·GeoPackage 속성 및 워크북 행을 추가했다. CSV의 필드 선택과 계산은 실제 스키마와 대조한다. 모델이 선택한 문장은 원본 위치와 함께 기록한다. 520건은 근거가 연결된 후보이며 공식 점수는 아직 없다.
+- 모든 공식 ID와 Evidence 섹션이 한 번씩 있는 비공개 검토본을 만들었다. 미해결 80건은 빈 상태로 표시했다. 제출용 파일 발행과 Zindi 업로드는 진행 전이다. [Zindi 제출 형식](https://zindi.world/competitions/GenAI-for-Good-Challenge/data)
+- 스코페와 센타르구의 공개 지도 서비스, 필지 조회 화면과 상세계획 목록을 확인했다. 같은 필지의 비식별 허가·조경 문서와 녹지대장 기준일이 있는 추출본의 결합 표본은 확인 전이다. 센타르구는 초기 자료 조사 후보로 두고 자료 여건을 확인하는 영문 요청 초안을 마련했다. [스코페 녹지대장 서비스](https://gisportal.skopje.gov.mk/arcgis/rest/services/OUT/drva_zenit_google/MapServer) · [센타르구 도시계획 GIS](https://gis.centar.gov.mk/NexusPublicPortal/PublicPortal/Map)
