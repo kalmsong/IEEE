@@ -8,20 +8,26 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 | 자료 | 바로가기 | 읽는 목적 |
 |---|---|---|
-| 문서 관리 홈 | **[IEEE 자료 라이브러리](https://kalmsong.github.io/IEEE/)** | 발표·제안·기록 검색, 버전 선택 |
-| 교수님 발표 | [v1.4 / 14장](presentations/GenAI_for_Good_Professor_Brief_v1.4.html) | 11월 28일 기준 설명용 발표 |
-| 최신 한글 제안서 | [v0.3 / 스코페·리브네](proposals/2026-12-02/revision-v03.html) | 심사 피드백 및 가상 실증 시나리오 |
-| 제안서 이력 | [논의·개정 히스토리](docs/PROPOSAL_HISTORY_2026-12-02.md) | 도시 선택·F.AIR 차별화·미결정 사항 |
-| 운영·관리 | [홈페이지 업데이트 가이드](docs/SITE_MANAGEMENT.md) | 새 버전 등록 및 링크 검수 |
+| **자료 관리 홈** | [IEEE 자료 라이브러리](https://kalmsong.github.io/IEEE/) | 전체 발표·제안·진행 기록 검색 |
+| **현재 교수님 발표 v1.6** | [17장 한글 문장·내용 개정본](presentations/GenAI_for_Good_Professor_Brief_v1.6.html) | 공식 과제, 시제품 범위, 팀·평가 계획 |
+| **현재 제안서 v0.4** | [두 도시 한글 제안서](proposals/2026-12-02/revision-v04.html) | 리브네·스코페 독립 검토 및 제출 준비 |
+| 시제품 계획 | [시제품·팀 역할·평가 계획](docs/PROPOSAL_IMPLEMENTATION_AND_EVALUATION_2026-12-02.md) | 입력자료·완료 기준·협의 조건 |
+| 제안서 이력 | [논의·개정 히스토리](docs/PROPOSAL_HISTORY_2026-12-02.md) | 변경 이유, 미해결 리스크 |
+| 사이트 관리 | [홈페이지 업데이트 가이드](docs/SITE_MANAGEMENT.md) | 새 버전 등록 및 검수 |
 
 ## 한글 제안서 · 심사 검토 (2026-12-02)
 
-- **[최신 한글 제안서 v0.3 · 실증 시나리오](https://kalmsong.github.io/IEEE/proposals/2026-12-02/revision-v03.html)** — 스코페의 녹지관리 관점 변경, 리브네의 조건 변경 시 가상 계산·후보 재선정, 두 도시 A/B 실증 평가 계획. 이전 HTML v0.2는 보존.
+- **[v0.4 최신 기준본](proposals/2026-12-02/revision-v04.html)** — 도시별 한 가지 과업, 정확한 MVP 기능, 현지 데이터 확보 조건, 검증 책임, 평가 지표를 구체화. 이전 v0.3은 보존.
+- **[시제품·팀·평가 상세](docs/PROPOSAL_IMPLEMENTATION_AND_EVALUATION_2026-12-02.md)** — 실행 조건과 중단 기준.
+
+- **[이전 한글 제안서 v0.3 · 가상 실증 시나리오](https://kalmsong.github.io/IEEE/proposals/2026-12-02/revision-v03.html)** — 스코페의 녹지관리 관점 변경, 리브네의 조건 변경 시 가상 계산·후보 재선정, 두 도시 A/B 실증 평가 계획. 이전 HTML v0.2는 보존.
 - **[제안서 히스토리·결정 및 미확정사항](docs/PROPOSAL_HISTORY_2026-12-02.md)** — 논의 변경, 심사 피드백, 다음 검증 과제.
 - **[이전 HTML v0.2](https://kalmsong.github.io/IEEE/proposals/2026-12-02/)** — 교수·심사위원 관점의 비판적 피드백, 스코페 GreenScope / 리브네 F.AIR Retrofit 한글 제안서 본문(각 12개 장), 수정 우선순위. 기존 발표자료 v1.4를 변경하지 않는 별도 페이지. **미확정 데이터·팀·성능을 제출 완료로 주장하지 않는 검토용 초안**.
 - [HTML 원본 보기](proposals/2026-12-02/index.html) · GitHub Pages가 활성화되어 있어야 위의 독서 페이지가 열립니다.
 
 ## 킥오프 발표자료
+
+- **[v1.6 교수님 브리핑 최신 개정본](presentations/GenAI_for_Good_Professor_Brief_v1.6.html)**: 17장. 추상적인 제안 문장을 줄이고 도시별 구현·검증 조건, F.AIR 가설과 실제 미검증 항목을 구분.
 
 - **[자료 관리 홈페이지 — GitHub Pages](https://kalmsong.github.io/IEEE/)**: 발표 HTML 6개 버전, 제안 HTML 2개 버전, 관련 기록 13개를 한곳에서 검색·열람합니다. 이제 홈페이지는 발표 자체가 아닌 **자료 라이브러리**입니다.
 - **[교수님 발표 기준본 v1.4 직접 열기](presentations/GenAI_for_Good_Professor_Brief_v1.4.html)**: 14장. 내용은 2026-11-28 기준이며 최신 기술 검증 기록을 대체하지 않습니다.
@@ -34,7 +40,7 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 - **[v1.5 — 도시 소개·제안서 문안 예시·자료 관리](presentations/GenAI_for_Good_Proposal_Review_v1.5.html)**: 20장. 제안서 예시 실험본(메인에서는 제외). 기존 v1.4 보존.
 - [변경 이력](presentations/CHANGELOG.md)
 
-**현재 Pages 메인은 AIR Document 기반 통합 문서 관리 페이지입니다(2026-12-02 변경).** 기존 교수님 발표 v1.4(14장)는 `presentations/` 아래 기준본으로 보존하고, v1.5(20장)는 검토본으로 분리합니다. 발표 버전이 추가되어도 홈페이지를 발표 HTML로 바꾸지 않습니다. 새 파일은 `presentations/` 또는 `proposals/`에 추가하고 [사이트 운영 가이드](docs/SITE_MANAGEMENT.md)에 따라 관리 페이지의 목록·상태·바로가기를 갱신합니다.
+**현재 Pages 메인은 AIR Document 기반 통합 문서 관리 페이지입니다(2026-12-02 변경).** 발표 v1.6(17장)과 제안서 v0.4가 현재 검토 기준입니다. 기존 교수님 발표 v1.4(14장)는 `presentations/` 아래 기준본으로 보존하고, v1.5(20장)는 검토본으로 분리합니다. 발표 버전이 추가되어도 홈페이지를 발표 HTML로 바꾸지 않습니다. 새 파일은 `presentations/` 또는 `proposals/`에 추가하고 [사이트 운영 가이드](docs/SITE_MANAGEMENT.md)에 따라 관리 페이지의 목록·상태·바로가기를 갱신합니다.
 
 ## 기술평가 진행 기록
 
