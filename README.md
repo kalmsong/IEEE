@@ -4,6 +4,11 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 > **상태 (2026-11-30): 기술평가 풀이 방식 재검토 중.** Train 9문항에서 기존 계산과 근거를 재현했습니다. Test 600문항을 실행해 520개 후보를 생성했으며, 답안 감사에서 질문의 계산·비교 요구를 빠뜨리는 문제가 확인됐습니다. 제출용 답안과 공식 점수는 아직 없습니다. 도시 제안은 스코페·리브네 비교 단계입니다. GENIE는 공식 프런트엔드의 정적 HTTP 응답까지 확인했습니다. 이 저장소는 IEEE/UNDP의 공식 저장소가 아닙니다.
 
+## 한글 제안서 · 심사 검토 (2026-12-02)
+
+- **[읽기 편한 HTML 제안서 아카이브](https://kalmsong.github.io/IEEE/proposals/2026-12-02/)** — 교수·심사위원 관점의 비판적 피드백, 스코페 GreenScope / 리브네 F.AIR Retrofit 한글 제안서 본문(각 12개 장), 수정 우선순위. 기존 발표자료 v1.4를 변경하지 않는 별도 페이지. **미확정 데이터·팀·성능을 제출 완료로 주장하지 않는 검토용 초안**.
+- [HTML 원본 보기](proposals/2026-12-02/index.html) · GitHub Pages가 활성화되어 있어야 위의 독서 페이지가 열립니다.
+
 ## 킥오프 발표자료
 
 - **[발표자료 바로 보기 — GitHub Pages](https://kalmsong.github.io/IEEE/)**: 항상 현재 공개한 최신 킥오프 발표자료를 여는 고정 주소입니다. GitHub Pages `main` 브랜치 `/ (root)` 설정이 필요합니다.
