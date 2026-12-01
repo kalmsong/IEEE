@@ -2,7 +2,17 @@
 
 IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edition (2026–2027)** 참가 검토를 위한 공개 리서치·킥오프 저장소입니다.
 
-> **상태 (2026-11-30): 기술평가 풀이 방식 재검토 중.** Train 9문항에서 기존 계산과 근거를 재현했습니다. Test 600문항을 실행해 520개 후보를 생성했으며, 답안 감사에서 질문의 계산·비교 요구를 빠뜨리는 문제가 확인됐습니다. 제출용 답안과 공식 점수는 아직 없습니다. 도시 제안은 스코페·리브네 비교 단계입니다. GENIE는 공식 프런트엔드의 정적 HTTP 응답까지 확인했습니다. 이 저장소는 IEEE/UNDP의 공식 저장소가 아닙니다.
+> **기술 상태는 2026-11-30 당시 공개 기록 기준이며 이후 Work 개발 내용이 자동 반영되지 않습니다.** 기술평가 풀이 방식 재검토 중. Train 9문항에서 기존 계산과 근거를 재현했습니다. Test 600문항을 실행해 520개 후보를 생성했으며, 답안 감사에서 질문의 계산·비교 요구를 빠뜨리는 문제가 확인됐습니다. 제출용 답안과 공식 점수는 아직 없습니다. 도시 제안은 스코페·리브네 비교 단계입니다. GENIE는 공식 프런트엔드의 정적 HTTP 응답까지 확인했습니다. 이 저장소는 IEEE/UNDP의 공식 저장소가 아닙니다.
+
+## 사이트에서 자료 찾기
+
+| 자료 | 바로가기 | 읽는 목적 |
+|---|---|---|
+| 문서 관리 홈 | **[IEEE 자료 라이브러리](https://kalmsong.github.io/IEEE/)** | 발표·제안·기록 검색, 버전 선택 |
+| 교수님 발표 | [v1.4 / 14장](presentations/GenAI_for_Good_Professor_Brief_v1.4.html) | 11월 28일 기준 설명용 발표 |
+| 최신 한글 제안서 | [v0.3 / 스코페·리브네](proposals/2026-12-02/revision-v03.html) | 심사 피드백 및 가상 실증 시나리오 |
+| 제안서 이력 | [논의·개정 히스토리](docs/PROPOSAL_HISTORY_2026-12-02.md) | 도시 선택·F.AIR 차별화·미결정 사항 |
+| 운영·관리 | [홈페이지 업데이트 가이드](docs/SITE_MANAGEMENT.md) | 새 버전 등록 및 링크 검수 |
 
 ## 한글 제안서 · 심사 검토 (2026-12-02)
 
@@ -13,7 +23,8 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 ## 킥오프 발표자료
 
-- **[발표자료 바로 보기 — GitHub Pages](https://kalmsong.github.io/IEEE/)**: 항상 현재 공개한 최신 킥오프 발표자료를 여는 고정 주소입니다. GitHub Pages `main` 브랜치 `/ (root)` 설정이 필요합니다.
+- **[자료 관리 홈페이지 — GitHub Pages](https://kalmsong.github.io/IEEE/)**: 발표 HTML 6개 버전, 제안 HTML 2개 버전, 관련 기록 13개를 한곳에서 검색·열람합니다. 이제 홈페이지는 발표 자체가 아닌 **자료 라이브러리**입니다.
+- **[교수님 발표 기준본 v1.4 직접 열기](presentations/GenAI_for_Good_Professor_Brief_v1.4.html)**: 14장. 내용은 2026-11-28 기준이며 최신 기술 검증 기록을 대체하지 않습니다.
 
 - **[v1 — 확정 백업](presentations/GenAI_for_Good_Kickoff_v1.html)**: v0.2와 v0.3을 병합했던 원본 27장. 내용·구조를 수정하지 않고 보존.
 - **[v1.1 — 편집 작업본](presentations/GenAI_for_Good_Kickoff_v1.1.html)**: 기존 27장 유지 + 근거 기반 2장 추가. 순서 재배치, 장수 및 내비게이션 개선, 비공개 Zindi 데이터에 대한 표현 정정.
@@ -23,7 +34,7 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 - **[v1.5 — 도시 소개·제안서 문안 예시·자료 관리](presentations/GenAI_for_Good_Proposal_Review_v1.5.html)**: 20장. 제안서 예시 실험본(메인에서는 제외). 기존 v1.4 보존.
 - [변경 이력](presentations/CHANGELOG.md)
 
-**현재 Pages 메인은 v1.4(14장) 안정본으로 복귀했습니다.** v1.5(20장)는 발표 구성·문체 재검토 전까지 별도 참고본으로만 보존합니다. 최신 발표자료는 저장소 루트 `index.html`에 별도 게시하며, 버전이 확정되면 해당 HTML을 `presentations/`에 보관합니다. HTML 파일은 브라우저에서 열어 한 장씩 넘기는 형식입니다. 키보드 방향키, 하단 이전·다음, 전체 목차를 지원합니다.
+**현재 Pages 메인은 AIR Document 기반 통합 문서 관리 페이지입니다(2026-12-02 변경).** 기존 교수님 발표 v1.4(14장)는 `presentations/` 아래 기준본으로 보존하고, v1.5(20장)는 검토본으로 분리합니다. 발표 버전이 추가되어도 홈페이지를 발표 HTML로 바꾸지 않습니다. 새 파일은 `presentations/` 또는 `proposals/`에 추가하고 [사이트 운영 가이드](docs/SITE_MANAGEMENT.md)에 따라 관리 페이지의 목록·상태·바로가기를 갱신합니다.
 
 ## 기술평가 진행 기록
 
