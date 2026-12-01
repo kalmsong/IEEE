@@ -89,3 +89,11 @@
 - [리브네 과제 공식 문서](https://ieeeht.org/wp-content/uploads/2026/11/GAI4GC-Cities-Edition-Use-Case-Energy-Advisory-AI-Assistant-Rivne-Ukraine.pdf)
 - [IEEE FAQ](https://ieeeht.org/wp-content/uploads/2026/11/FAQ-_-GenAI-for-Good-Challenge_-Cities-Edition.pdf)
 - [IEEE 공식 공모 페이지](https://ieeeht.org/get-involved/funding-opportunities/genai-for-good/)
+
+
+## 7. 자료 관리 홈페이지 개편 (2026-12-02)
+
+- 제안서 v0.2/v0.3과 발표 v1~v1.5의 링크가 여러 문서에 흩어져 있어 최신·기준·검토 상태를 구분하기 어려웠다.
+- GitHub Pages 루트 `index.html`을 **AIR Document 스타일의 자료 관리 페이지**로 전환하고, 스코페·리브네 한글 제안서로 바로 들어가는 링크를 제공한다.
+- 기존 발표 v1.4 기준본 및 v1.5 검토본, 기존 제안서 두 버전의 파일은 보존했다. 기록 13개를 검색으로 접근할 수 있게 연결했다.
+- [홈페이지](../index.html) · [운영 가이드](SITE_MANAGEMENT.md) · [발표 변경이력](../presentations/CHANGELOG.md).
