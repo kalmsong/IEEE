@@ -6,7 +6,9 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 ## 한글 제안서 · 심사 검토 (2026-12-02)
 
-- **[읽기 편한 HTML 제안서 아카이브](https://kalmsong.github.io/IEEE/proposals/2026-12-02/)** — 교수·심사위원 관점의 비판적 피드백, 스코페 GreenScope / 리브네 F.AIR Retrofit 한글 제안서 본문(각 12개 장), 수정 우선순위. 기존 발표자료 v1.4를 변경하지 않는 별도 페이지. **미확정 데이터·팀·성능을 제출 완료로 주장하지 않는 검토용 초안**.
+- **[최신 한글 제안서 v0.3 · 실증 시나리오](https://kalmsong.github.io/IEEE/proposals/2026-12-02/revision-v03.html)** — 스코페의 녹지관리 관점 변경, 리브네의 조건 변경 시 가상 계산·후보 재선정, 두 도시 A/B 실증 평가 계획. 이전 HTML v0.2는 보존.
+- **[제안서 히스토리·결정 및 미확정사항](docs/PROPOSAL_HISTORY_2026-12-02.md)** — 논의 변경, 심사 피드백, 다음 검증 과제.
+- **[이전 HTML v0.2](https://kalmsong.github.io/IEEE/proposals/2026-12-02/)** — 교수·심사위원 관점의 비판적 피드백, 스코페 GreenScope / 리브네 F.AIR Retrofit 한글 제안서 본문(각 12개 장), 수정 우선순위. 기존 발표자료 v1.4를 변경하지 않는 별도 페이지. **미확정 데이터·팀·성능을 제출 완료로 주장하지 않는 검토용 초안**.
 - [HTML 원본 보기](proposals/2026-12-02/index.html) · GitHub Pages가 활성화되어 있어야 위의 독서 페이지가 열립니다.
 
 ## 킥오프 발표자료
