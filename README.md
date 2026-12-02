@@ -2,22 +2,24 @@
 
 IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edition (2026–2027)** 참가 검토를 위한 공개 리서치·킥오프 저장소입니다.
 
-> **기술 상태는 2026-11-30 당시 공개 기록 기준이며 이후 Work 개발 내용이 자동 반영되지 않습니다.** 기술평가 풀이 방식 재검토 중. Train 9문항에서 기존 계산과 근거를 재현했습니다. Test 600문항을 실행해 520개 후보를 생성했으며, 답안 감사에서 질문의 계산·비교 요구를 빠뜨리는 문제가 확인됐습니다. 제출용 답안과 공식 점수는 아직 없습니다. 도시 제안은 스코페·리브네 비교 단계입니다. GENIE는 공식 프런트엔드의 정적 HTTP 응답까지 확인했습니다. 이 저장소는 IEEE/UNDP의 공식 저장소가 아닙니다.
+> **상태 (2026-12-02):** 서술형 도시 제안은 리브네와 스코페를 비교 중이며 최종 지원 도시는 미선정입니다. 발표 v1.7과 한글 제안서 v0.5는 심사 검토용 완성도 개정본이지만, 실제 도시 데이터·현지 검증자·참가팀 및 실증 성과는 미확정입니다. Zindi 기술 개발 결과는 별도 진행 기록을 확인해야 하며 현재 Work 개발이 이 공개 저장소에 자동 반영되지는 않습니다. 본 저장소는 IEEE/UNDP의 공식 사이트가 아닙니다.
 
 ## 사이트에서 자료 찾기
 
 | 자료 | 바로가기 | 읽는 목적 |
 |---|---|---|
 | **자료 관리 홈** | [IEEE 자료 라이브러리](https://kalmsong.github.io/IEEE/) | 전체 발표·제안·진행 기록 검색 |
-| **현재 교수님 발표 v1.6** | [17장 한글 문장·내용 개정본](presentations/GenAI_for_Good_Professor_Brief_v1.6.html) | 공식 과제, 시제품 범위, 팀·평가 계획 |
-| **현재 제안서 v0.4** | [두 도시 한글 제안서](proposals/2026-12-02/revision-v04.html) | 리브네·스코페 독립 검토 및 제출 준비 |
+| **현재 발표 v1.7** | [도시 제안 전략 16장](presentations/GenAI_for_Good_Proposal_Review_v1.7.html) | 실제 도시 문제·사용자 시나리오·F.AIR 검증 계획 중심 |
+| **현재 제안서 v0.5** | [리브네·스코페 독립 한글 제안](proposals/2026-12-02/revision-v05.html) | 전체 서술형 개정 · 현지 제도·기술·실증 기반 |
 | 시제품 계획 | [시제품·팀 역할·평가 계획](docs/PROPOSAL_IMPLEMENTATION_AND_EVALUATION_2026-12-02.md) | 입력자료·완료 기준·협의 조건 |
 | 제안서 이력 | [논의·개정 히스토리](docs/PROPOSAL_HISTORY_2026-12-02.md) | 변경 이유, 미해결 리스크 |
 | 사이트 관리 | [홈페이지 업데이트 가이드](docs/SITE_MANAGEMENT.md) | 새 버전 등록 및 검수 |
 
 ## 한글 제안서 · 심사 검토 (2026-12-02)
 
-- **[v0.4 최신 기준본](proposals/2026-12-02/revision-v04.html)** — 도시별 한 가지 과업, 정확한 MVP 기능, 현지 데이터 확보 조건, 검증 책임, 평가 지표를 구체화. 이전 v0.3은 보존.
+- **[v0.5 최신 서술형 개정](proposals/2026-12-02/revision-v05.html)** — 스코페·리브네 각 도시의 사용자 문제·사용 흐름·F.AIR 차별화·실증·예비 예산을 연결하고, 우크라이나 Energodim 신규신청 중단 상황(2026-04-22~)을 리브네 사례에 반영.
+
+- **[v0.4 이전 실행 계획본](proposals/2026-12-02/revision-v04.html)** — 도시별 한 가지 과업, 정확한 MVP 기능, 현지 데이터 확보 조건, 검증 책임, 평가 지표를 구체화. 이전 v0.3은 보존.
 - **[시제품·팀·평가 상세](docs/PROPOSAL_IMPLEMENTATION_AND_EVALUATION_2026-12-02.md)** — 실행 조건과 중단 기준.
 
 - **[이전 한글 제안서 v0.3 · 가상 실증 시나리오](https://kalmsong.github.io/IEEE/proposals/2026-12-02/revision-v03.html)** — 스코페의 녹지관리 관점 변경, 리브네의 조건 변경 시 가상 계산·후보 재선정, 두 도시 A/B 실증 평가 계획. 이전 HTML v0.2는 보존.
@@ -27,7 +29,9 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 ## 킥오프 발표자료
 
-- **[v1.6 교수님 브리핑 최신 개정본](presentations/GenAI_for_Good_Professor_Brief_v1.6.html)**: 17장. 추상적인 제안 문장을 줄이고 도시별 구현·검증 조건, F.AIR 가설과 실제 미검증 항목을 구분.
+- **[v1.7 최신 도시 제안 발표](presentations/GenAI_for_Good_Proposal_Review_v1.7.html)**: 16장. 도시 현황과 사용자에게 필요한 판단을 먼저 보여주고 F.AIR 작동 장면·데이터·기술·평가 순서로 연결. 기준 발표는 v1.7로 변경, 이전 버전 보존.
+
+- **[v1.6 교수님 브리핑 이전 개정본](presentations/GenAI_for_Good_Professor_Brief_v1.6.html)**: 17장. 추상적인 제안 문장을 줄이고 도시별 구현·검증 조건, F.AIR 가설과 실제 미검증 항목을 구분.
 
 - **[자료 관리 홈페이지 — GitHub Pages](https://kalmsong.github.io/IEEE/)**: 발표 HTML 6개 버전, 제안 HTML 2개 버전, 관련 기록 13개를 한곳에서 검색·열람합니다. 이제 홈페이지는 발표 자체가 아닌 **자료 라이브러리**입니다.
 - **[교수님 발표 기준본 v1.4 직접 열기](presentations/GenAI_for_Good_Professor_Brief_v1.4.html)**: 14장. 내용은 2026-11-28 기준이며 최신 기술 검증 기록을 대체하지 않습니다.
@@ -40,7 +44,7 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 - **[v1.5 — 도시 소개·제안서 문안 예시·자료 관리](presentations/GenAI_for_Good_Proposal_Review_v1.5.html)**: 20장. 제안서 예시 실험본(메인에서는 제외). 기존 v1.4 보존.
 - [변경 이력](presentations/CHANGELOG.md)
 
-**현재 Pages 메인은 AIR Document 기반 통합 문서 관리 페이지입니다(2026-12-02 변경).** 발표 v1.6(17장)과 제안서 v0.4가 현재 검토 기준입니다. 기존 교수님 발표 v1.4(14장)는 `presentations/` 아래 기준본으로 보존하고, v1.5(20장)는 검토본으로 분리합니다. 발표 버전이 추가되어도 홈페이지를 발표 HTML로 바꾸지 않습니다. 새 파일은 `presentations/` 또는 `proposals/`에 추가하고 [사이트 운영 가이드](docs/SITE_MANAGEMENT.md)에 따라 관리 페이지의 목록·상태·바로가기를 갱신합니다.
+**현재 Pages 메인은 AIR Document 기반 통합 문서 관리 페이지입니다(2026-12-02 변경).** 발표 v1.7(16장)과 제안서 v0.5가 현재 검토 기준입니다. 기존 교수님 발표 v1.4(14장)는 `presentations/` 아래 기준본으로 보존하고, v1.5(20장)는 검토본으로 분리합니다. 발표 버전이 추가되어도 홈페이지를 발표 HTML로 바꾸지 않습니다. 새 파일은 `presentations/` 또는 `proposals/`에 추가하고 [사이트 운영 가이드](docs/SITE_MANAGEMENT.md)에 따라 관리 페이지의 목록·상태·바로가기를 갱신합니다.
 
 ## 기술평가 진행 기록
 
