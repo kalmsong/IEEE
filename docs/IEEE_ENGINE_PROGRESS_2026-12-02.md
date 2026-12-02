@@ -41,3 +41,21 @@
 4. 다음 통과 기준은 동일 버전·입력·모델로 Train 재현성 평가 후 Test는 추론·독립 감사 전용으로 확인한다. 공식 Test 문항별 규칙 튜닝 금지.
 
 **증거·실행 명령:** [v7 검증 기록](IEEE_ENGINE_V7_VALIDATION_2026-12-02.md). 코드 패키지 내 `validation/v7/independent_join_benchmark.py`, `validation/v7/v6_baseline_benchmark.json`, `validation/v7/v7_benchmark.json`, `CHANGELOG_v7.md`. Windows/Mac 원클릭 메뉴 10 또는 `python run.py bench-joins`.
+
+
+## 서버 직접 실행 결과 (2026-12-02)
+
+사용자 요청에 따라 별도 작업 폴더 `/mnt/data/ieee_server_trial_v7`에 v7 ZIP을 압축 해제하고 이 세션의 Linux 서버에서 실제 실행했다. Mac 원본이나 실행 중인 평가를 변경하지 않았음.
+
+| 명령 | 실제 종료코드 | 결과 |
+|---|---:|---|
+| `python run.py check-code` | 0 | 270 tests passed, 0 skipped modules |
+| `python run.py bench-synthetic` | 0 | 새 합성 계산 40/40, 위험한 요청 보류 6/6, 외부 모델 호출 0 |
+| `python run.py bench-joins` | 0 | 새 합성 조인 48/48, 보류 16/16, 모델 호출 0 |
+| `python run.py check` | 1 | 공식 `data/SourceManifest.csv`가 없어 의도대로 즉시 중지 |
+
+**서버 현황:** Linux x86_64, Python 3.13.5, vCPU 5개, 시스템 RAM 약 5.8 GiB. Python 3.12 미설치, `ollama` 명령 없음, NVIDIA GPU/드라이버 감지되지 않음. **공식 `data/`와 `models/` 모두 v7 ZIP에 없으며, 현재 작업 마운트에서도 해당 원본 파일을 찾지 못함.**
+
+**판정:** 이 서버에서 코드·합성 테스트는 실행 및 재현 완료. **공식 Train 9건과 Test 600건은 미실행**, 공식 성과에 관한 수치 불변. 3B 소형 모델과 원본 데이터를 이용한 전체 추론은 별도 CPU/RAM/GPU 및 패키지·모델 설치 가능 여부를 확인한 실행 환경 필요. GPU 서버에서 실행하더라도 원본 데이터·모델의 사용권한 및 동일 기준의 근거 감사가 전제.
+
+**재현 결과 파일:** 이 대화의 `/mnt/data/ieee_server_trial_v7/results/code_checks.json`, `results/synthetic_coverage.json`, `results/join_coverage_v7.json`. 별도 로그 `/mnt/data/ieee_v7_server_*.log`.
