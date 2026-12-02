@@ -53,3 +53,12 @@
 문서 검증 출처: [공식 GENIE Docker Compose 설정](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/), [Docker WSL2 엔진 사용](https://docs.docker.com/desktop/features/wsl/).
 
 **공식 Test 600문항 실행 건수는 이 GENIE 설치 로그로 추론하지 않는다.**
+
+
+## 2026-12-03 · GENIE.AI Windows .env 간편 설정 추가
+- 사용자 피드백: 공식 `env` 템플릿에 비밀번호·시크릿이 너무 많아 직접 작성이 어려움.
+- 별도 `GENIE_AI_Env_OneClick_Windows_20261203.zip` 준비: `CREATE_ENV_WINDOWS.cmd`, `CREATE_ENV_WINDOWS.ps1`, 한국어 안내서. 이미 복제한 `GENIE_AI_SOURCE`의 **상위 폴더**에서 더블클릭하면 템플릿 `env`를 기반으로 `.env`를 새로 생성한다.
+- 내부 DB/인증 시크릿은 Windows CSPRNG로 개별 생성하여 `.env`에만 저장. 기존 `.env`는 절대 덮어쓰지 않고, 시크릿을 콘솔/리포트/GitHub로 전송·기록하지 않는다. 로컬 URL은 `localhost`.
+- **자동화 범위의 한계:** EMAIL_* 실제 SMTP 계정, HF 모델 접근 토큰, 외부 VLLM API 키는 자동 생성하지 않는다. `docker compose config` 성공이 전체 서비스 실행/이메일 인증/RAG 성공을 보장하지 않는다.
+- ZIP 3개 파일 무결성 검증. PowerShell 5.1 문법에 맞춰 기본 타입 생성부를 정리했으나 **실제 Windows PC에서의 실행은 아직 미검증**. Docker Engine 접속 불가 상태도 별도로 해결해야 한다.
+- 사용자 작업 대상: 이미 복제한 공식 소스에만 적용하며 IEEE 원본, 공식 Train/Test 자료, 현재 평가·체크포인트에는 변화 없음.
