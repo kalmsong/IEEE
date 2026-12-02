@@ -23,3 +23,33 @@
 1. IEEE v7 코드 검증 통과 및 기존 합성 시험 재현, 실제 Train 9문항의 새 버전 결과·근거 독립 점검.
 2. GENIE.AI Windows Docker·WSL 준비 확인, 공식 코드 복제 및 설정 유효성 확인, 이후 실제 UI/API·인증·문서 인덱스·출처 RAG 질의 개별 검증.
 3. **GENIE.AI 실행 여부와 IEEE 600문항 성능은 별개**, GENIE.AI가 v7 엔진을 호출하고 증거를 전달하는 연결까지 시험하기 전에는 `통합 완료`라고 기록하지 않는다.
+
+
+## 사용자 Windows PC에서 확인된 GENIE.AI 실행 로그 (2026-12-03 오전)
+
+**출처:** 사용자가 전달한 Windows 사전 점검 및 메뉴 실행 출력. 개인 사용자명/로컬 상세 경로/기기 식별 정보는 공개 문서에서 제외.
+
+| 검증 | 관찰 결과 |
+|---|---|
+| Windows | NT 10.0.26200.0 |
+| RAM | 31.5GiB |
+| 저장 공간 | 34.5GiB 여유 |
+| Git, Docker CLI, Node/npm, WSL CLI | 모두 설치됨 |
+| Node | v26.14.0 |
+| Docker Compose | 5.8.1 |
+| WSL | 버전 출력은 있으나 콘솔 문자 인코딩 깨짐. **실제 Linux 배포판이 WSL2인지 별도 미확인** |
+| Docker Engine 접속 | **실패 [NOT READY]** (Docker Desktop/WSL 엔진 미연결 가능성, 원인 확정 전) |
+| 공식 GENIE.AI GitLab 코드 | **복제 성공**, 104,009개 Git 객체·약 429MiB 수신 / 4,154개 파일 체크아웃 |
+| `.env` | **없어서** 메뉴 3 Compose 검사 중단. 실제 Compose 구성 미검증 |
+| Docker 컨테이너/서비스/AI 추론 | 사용자 로그에는 실행 성공 증거 없음. **미실행·미검증** |
+
+**다음 안전 절차:**
+1. Windows Docker Desktop 실행 및 Settings > General의 **Use WSL 2 based engine** 확인. Linux container 모드. PowerShell에서 `docker version`의 **Server** 섹션 / `docker info` 확인. 오류면 `docker context ls`, `wsl -l -v`, Docker Desktop 상태·진단 확인. WSL 버전 출력 깨짐은 PowerShell 인코딩 문제일 수 있으며 Docker Engine 오류의 원인으로 단정하지 않는다.
+2. 복제된 `GENIE_AI_SOURCE` 루트에서 공식 `env` 템플릿 확인 후 PowerShell: `Copy-Item .\\env .\\.env`, `notepad .env`. **서로 다른 강한 비밀번호/클라이언트 시크릿**을 필수 변수에 배정하고 localhost URL을 설정. `.env`는 외부에 전송하거나 Git에 올리지 않음.
+3. `docker compose config --quiet`와 Windows 점검 도구의 메뉴 3을 다시 시도. Compose 구문 성공은 서비스 구동 성공이 아님.
+4. 디스크 여유 34.5GiB이므로 대규모 GPU 이미지/모델은 보류. 필요한 경우 여유 용량 확보 후 Core만 `docker compose up -d` (사용자가 명시적으로 실행할 때)로 시작; `docker compose ps`, `https://localhost/api/health`로 검증.
+5. 이미 수동 복제에 성공했으므로 **메뉴 2 재실행할 필요 없음**.
+
+문서 검증 출처: [공식 GENIE Docker Compose 설정](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/), [Docker WSL2 엔진 사용](https://docs.docker.com/desktop/features/wsl/).
+
+**공식 Test 600문항 실행 건수는 이 GENIE 설치 로그로 추론하지 않는다.**
