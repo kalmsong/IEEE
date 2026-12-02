@@ -74,3 +74,14 @@
 - **비밀값 유의:** 이전 자동 생성기 실행 결과 `Existing .env detected / Exit code 3`였으므로 기존 `.env`의 기본 비밀번호/빈 시크릿 여부가 남아 있음. 유효성 확인 및 백업 없이 전체 실행 권고하지 않음. 내용을 업로드/공개하지 말 것.
 - 공식 [Docker Compose 설치 절차](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/)에서 core만 실행하는 명령은 `docker compose up -d`. OPEA/`gpu-models` 프로필을 선택하지 않으면 대형 모델 컨테이너가 추가되지 않음. 단, 34.5GiB 디스크 여유를 고려해 이미지 다운로드 전에 공간과 엔진 준비 확인 필요.
 - **현재 판정:** Docker 설정 문법 검사 통과 / 컨테이너 및 UI·API·RAG 미검증 / 공식 IEEE Test 성적과 무관.
+
+
+## 2026-12-03 · GENIE.AI Windows 이미지 다운로드 실제 진행 증거 (사용자 로그)
+
+- 사용자 로그에 `docker version`의 Docker Desktop **Server 4.101.0**, Docker Engine **29.10.1 linux/amd64**, `desktop-linux` context가 확인됨. **이전 Docker Engine 미연결 문제 해소**.
+- `GENIE_AI_SOURCE`에서 `docker compose config --quiet`를 실행해 Swarm 전용 옵션 경고만 출력. 파싱 오류 없음.
+- 같은 루트에서 `docker compose up -d`를 시작했고 마지막 관찰 시점 `[+] up 69/89` 단계로 이미지 다운로드가 진행 중. `kong:3.9.3`, `arangodb:3.12.14`, `keycloak:26.8.2`, `otel collector` 등 **Pulled** 표시가 있으며 `genie-ai-backend:main`, `genie-ai-frontend:main`, DB 등은 **Pulling**. 첨부 로그 244행에서 끝나고 쉘 프롬프트/최종 성공/최종 오류가 없으므로 **실행 완료 또는 UI·API 정상 동작으로 기록하면 안 됨**.
+- 과거 디스크 여유 **34.5GiB**였으므로 모델 이미지/대형 서비스 추가 다운로드 전 공간 확인 필요. 진행 중 `docker compose up -d` **중복 시작 금지**.
+- 다음 점검: 기존 명령 완료/최종 오류 확인 → 별도 PowerShell에서 `docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"`, `docker system df`, `Get-PSDrive C` 확인. 오류가 있으면 이미지 pull/port/health별로 분리 진단. 별도 `--profile gpu-models` 실행 금지.
+- 이전에 자동 생성기가 `Existing .env`를 보고 중단했으므로 **비밀번호 초기값/강도 확인은 별도 미해결**. 공개 접근 차단 및 비밀파일 비공개 원칙 유지.
+- 공식 Train·Test 코드 성능과 GENIE.AI Docker 이미지 다운로드는 독립된 성과.
