@@ -1,6 +1,6 @@
 # 공식 자료 및 근거 목록
 
-**조사일: 2026-11-12**. 해당 URL은 원문 출처이며 문서 내용은 이후 변경될 수 있다. 원문 PDF·상표 이미지는 이 저장소에 복제하지 않고 링크로 참조한다.
+**최초 조사일: 2026-11-12 · 추가 검토: 2026-12-02**. 해당 URL은 원문 출처이며 문서 내용은 이후 변경될 수 있다. 원문 PDF·상표 이미지는 이 저장소에 복제하지 않고 링크로 참조한다.
 
 | ID | 출처 | 확인한 내용 | 확인 상태 |
 |---|---|---|---|
@@ -21,3 +21,13 @@
 - 리브네 건물별 원본 정보·실제 에너지 진단·적용 계산 기준·비용 DB.
 
 실제 확보 전에는 예시 데이터로 만든 도식임을 표시해야 하며, 실증 가능성의 근거로 취급하지 않는다.\n\n## GENIE 사전 테스트 근거\n\n- [GENIE 로컬 설치 퀵스타트](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-deployer/): Docker Compose, core/opea/GPU 구분, `/api/health`, Keycloak 로그인.\n- [GENIE 설치](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/install-guide/): 기본 사양 및 환경설정.\n- [GENIE 실행 시나리오](GENIE_QA_AND_TEST_PLAN.md): 문서 기반 사전 검증 계획. 실설치 수행 여부는 별도 상태 관리.\n
+
+## 2026-12-02 추가 검토 — 제안서 v0.5 근거
+
+| ID | 출처 | 확인 사실 | 주의 |
+|---|---|---|---|
+| S20 | [우크라이나 에너지효율기금 Energodim](https://eefund.org.ua/en/energodim-2/) | 2026-04-22부터 신규 신청 접수 일시 중단 안내. 공동주택 에너지 현대화 지원 제도. | 기존 보조금 지원율을 현재 신청 가능한 자금으로 계산하지 않음. 실사용 시 최신 상태 재확인 필요. |
+| S21 | [Skopje Green Cadastre 녹지면 데이터 소개](https://skopje.innovationlab.mk/data-and-methods/zk-green-surfaces/) | 공공 녹지면 자료를 지도 레이어로 활용한 사례. | 도시 시범사업용 최신 원본 GIS·편집권한·재이용권은 미확인. |
+| S22 | [IEEE Cities Edition 공식 FAQ](https://ieeeht.org/wp-content/uploads/2026/11/FAQ-_-GenAI-for-Good-Challenge_-Cities-Edition.pdf) | 도시 1곳, GENIE 계획, Zindi+서술형 제안서, 팀 최소 2명, 평가 배점과 단계. | 포털별 필드·제출 이력은 별도 확인. |
+
+개정본에는 도시의 현재 사례와 제품을 *제안하는 방법*을 구분한다. 실제 시나리오 생성·계산·검증을 수행한 성과가 아니라면 시제품 기능으로 확정 표현하지 않는다.
