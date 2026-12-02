@@ -4,13 +4,19 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 
 > **상태 (2026-12-02):** 서술형 도시 제안은 리브네와 스코페를 비교 중이며 최종 지원 도시는 미선정입니다. 발표 v1.7과 한글 제안서 v0.5는 심사 검토용 완성도 개정본이지만, 실제 도시 데이터·현지 검증자·참가팀 및 실증 성과는 미확정입니다. Zindi 기술 개발 결과는 별도 진행 기록을 확인해야 하며 현재 Work 개발이 이 공개 저장소에 자동 반영되지는 않습니다. 본 저장소는 IEEE/UNDP의 공식 사이트가 아닙니다.
 
+## 현재 검토본 (2026-12-02)
+
+- **[발표 v1.8 — 구 AIR Document UI 복원 및 근거 중심 재작성](presentations/GenAI_for_Good_Proposal_Review_v1.8.html)**: 18장. 지원금 중단·거주 중 공사·허가와 현장 확인의 차이가 제안을 어떻게 바꾸는지 설명.
+- **[제안서 v0.6 — 한글 두 도시·분석 중심](proposals/2026-12-02/revision-v06.html)**: 기존 읽기형 UI 사용, 리브네/스코페 제안서와 선정·평가의 논리 재작성.
+- **[문장·논리 검수 이력](docs/PROPOSAL_HISTORY_2026-12-02.md#10-v06--v18-논리사고-밀도-재검수-2026-12-02)**: 제목은 특정 조건과 판단 결과, 본문은 근거와 분석을 담당하도록 교정.
+
 ## 사이트에서 자료 찾기
 
 | 자료 | 바로가기 | 읽는 목적 |
 |---|---|---|
 | **자료 관리 홈** | [IEEE 자료 라이브러리](https://kalmsong.github.io/IEEE/) | 전체 발표·제안·진행 기록 검색 |
-| **현재 발표 v1.7** | [도시 제안 전략 16장](presentations/GenAI_for_Good_Proposal_Review_v1.7.html) | 실제 도시 문제·사용자 시나리오·F.AIR 검증 계획 중심 |
-| **현재 제안서 v0.5** | [리브네·스코페 독립 한글 제안](proposals/2026-12-02/revision-v05.html) | 전체 서술형 개정 · 현지 제도·기술·실증 기반 |
+| **현재 발표 v1.8** | [근거 중심 발표 18장](presentations/GenAI_for_Good_Proposal_Review_v1.8.html) | v1.4 UI 복원, 사용자 조건·검증 근거에 집중 |
+| **현재 제안서 v0.6** | [리브네·스코페 두 도시 제안](proposals/2026-12-02/revision-v06.html) | v0.4 읽기형 UI 유지, 주장·근거·분석 강화 |
 | 시제품 계획 | [시제품·팀 역할·평가 계획](docs/PROPOSAL_IMPLEMENTATION_AND_EVALUATION_2026-12-02.md) | 입력자료·완료 기준·협의 조건 |
 | 제안서 이력 | [논의·개정 히스토리](docs/PROPOSAL_HISTORY_2026-12-02.md) | 변경 이유, 미해결 리스크 |
 | 사이트 관리 | [홈페이지 업데이트 가이드](docs/SITE_MANAGEMENT.md) | 새 버전 등록 및 검수 |
@@ -44,7 +50,7 @@ IEEE Humanitarian Technologies × UNDP의 **GenAI for Good Challenge: Cities Edi
 - **[v1.5 — 도시 소개·제안서 문안 예시·자료 관리](presentations/GenAI_for_Good_Proposal_Review_v1.5.html)**: 20장. 제안서 예시 실험본(메인에서는 제외). 기존 v1.4 보존.
 - [변경 이력](presentations/CHANGELOG.md)
 
-**현재 Pages 메인은 AIR Document 기반 통합 문서 관리 페이지입니다(2026-12-02 변경).** 발표 v1.7(16장)과 제안서 v0.5가 현재 검토 기준입니다. 기존 교수님 발표 v1.4(14장)는 `presentations/` 아래 기준본으로 보존하고, v1.5(20장)는 검토본으로 분리합니다. 발표 버전이 추가되어도 홈페이지를 발표 HTML로 바꾸지 않습니다. 새 파일은 `presentations/` 또는 `proposals/`에 추가하고 [사이트 운영 가이드](docs/SITE_MANAGEMENT.md)에 따라 관리 페이지의 목록·상태·바로가기를 갱신합니다.
+**현재 Pages 메인은 AIR Document 기반 통합 문서 관리 페이지입니다(2026-12-02 변경).** 발표 v1.8(18장)과 제안서 v0.6이 현재 검토 기준입니다. 기존 교수님 발표 v1.4(14장)는 `presentations/` 아래 기준본으로 보존하고, v1.5(20장)는 검토본으로 분리합니다. 발표 버전이 추가되어도 홈페이지를 발표 HTML로 바꾸지 않습니다. 새 파일은 `presentations/` 또는 `proposals/`에 추가하고 [사이트 운영 가이드](docs/SITE_MANAGEMENT.md)에 따라 관리 페이지의 목록·상태·바로가기를 갱신합니다.
 
 ## 기술평가 진행 기록
 
