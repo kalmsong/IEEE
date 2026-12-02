@@ -62,3 +62,15 @@
 - **자동화 범위의 한계:** EMAIL_* 실제 SMTP 계정, HF 모델 접근 토큰, 외부 VLLM API 키는 자동 생성하지 않는다. `docker compose config` 성공이 전체 서비스 실행/이메일 인증/RAG 성공을 보장하지 않는다.
 - ZIP 3개 파일 무결성 검증. PowerShell 5.1 문법에 맞춰 기본 타입 생성부를 정리했으나 **실제 Windows PC에서의 실행은 아직 미검증**. Docker Engine 접속 불가 상태도 별도로 해결해야 한다.
 - 사용자 작업 대상: 이미 복제한 공식 소스에만 적용하며 IEEE 원본, 공식 Train/Test 자료, 현재 평가·체크포인트에는 변화 없음.
+
+
+## 2026-12-03 · Windows Compose 메뉴 3 실제 통과
+
+**근거:** 사용자가 전달한 Compose 구성검사 로그(95줄). 비밀값/로컬 계정 경로는 저장하지 않음.
+
+- GENIE.AI 소스 루트에서 `.env` 파일이 확인되고 `docker compose config --quiet`가 끝까지 완료되며 마지막 메시지 `[OK] Compose syntax parsed. NO containers started. Model/API still unverified.` 확인.
+- 로그 전반의 WARN: Swarm 전용 `deploy.placement`, `deploy.mode`, `ports[].mode=host` 무시 및 `restart` 대 `deploy.restart_policy` 차이. **문법 검사 실패가 아닌 경고**. 실제 단일 호스트 컨테이너 기동·실서비스 정상 동작 증거는 아님.
+- 예전에 Docker Engine 미연결 이력이 있으므로 `docker version`에서 Server 섹션/엔진 정상 연결을 다시 확인해야 함. `docker compose config`는 Docker Engine 연결 없이 성공할 수 있음.
+- **비밀값 유의:** 이전 자동 생성기 실행 결과 `Existing .env detected / Exit code 3`였으므로 기존 `.env`의 기본 비밀번호/빈 시크릿 여부가 남아 있음. 유효성 확인 및 백업 없이 전체 실행 권고하지 않음. 내용을 업로드/공개하지 말 것.
+- 공식 [Docker Compose 설치 절차](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/)에서 core만 실행하는 명령은 `docker compose up -d`. OPEA/`gpu-models` 프로필을 선택하지 않으면 대형 모델 컨테이너가 추가되지 않음. 단, 34.5GiB 디스크 여유를 고려해 이미지 다운로드 전에 공간과 엔진 준비 확인 필요.
+- **현재 판정:** Docker 설정 문법 검사 통과 / 컨테이너 및 UI·API·RAG 미검증 / 공식 IEEE Test 성적과 무관.
