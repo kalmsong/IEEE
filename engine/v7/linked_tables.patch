@@ -1,0 +1,13 @@
+--- a/solution/linked_tables.py
++++ b/solution/linked_tables.py
+@@ -293,6 +293,10 @@
+         return inferred
+     request=parse_request(q["question"])
+     if request is None:
++        from join_request import normalize
++        canonical=normalize(q["question"])
++        request=parse_request(canonical) if canonical is not None else None
++    if request is None:
+         return None
+     join,group,outputs=request
+     try:
