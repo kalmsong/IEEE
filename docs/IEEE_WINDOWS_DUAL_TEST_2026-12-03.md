@@ -310,3 +310,15 @@
 - 결과가 `SELF_SIGNED_CERT_IN_CHAIN`/`UNABLE_TO_VERIFY_LEAF_SIGNATURE` 등 인증서 문제이면 로컬 신뢰 인증서 설치(`NODE_EXTRA_CA_CERTS`) 우선, 필요 시 단일 PC 실험용으로 `.env`의 `NODE_TLS_REJECT_UNAUTHORIZED=0` 후 백엔드/문서 저장소만 재생성하여 검증. `ECONNREFUSED`/`ENOTFOUND`이면 Compose localhost 라우팅을 검사하여 해당 주소 오류부터 교정. `HTTP:200`이라면 앱 프로세스의 런타임 설정/인증 미들웨어 추가 조사.
 - `NODE_TLS_REJECT_UNAUTHORIZED=0`은 토큰 전송에 대한 TLS 서버 신원 검증을 없애므로 LAN 및 운영 사용 금지. 원인 검사 전 광범위한 설정 변경, `down -v`, 비밀값 출력 금지.
 - 이번 OIDC 에러와 전체 GENIE.AI UI 실험은 IEEE v7 공식 Train 9/Test 600 답변 성적과 독립.
+
+
+## 2026-12-03 · OIDC discovery HTTPS 인증서 오류 확정 DEPTH_ZERO_SELF_SIGNED_CERT
+- 사용자 측 GENIE_AI_SOURCE PowerShell에서 **실제 Backend 컨테이너 내부** 실행:
+  `docker exec genie_ai_source-backend-1 node -e "fetch('https://localhost/auth/realms/genie/.well-known/openid-configuration').then(r=>console.log('HTTP:',r.status)).catch(e=>console.log('ERROR:',e.cause?.code||e.cause?.message||e.message))"`
+  → **`ERROR: DEPTH_ZERO_SELF_SIGNED_CERT`**.
+- 이에 따라 `/api/me`, `/api/admin/system-health`, `/api/service-categories`, `/api/chat/folders` 503의 공통 장애 경로인 **Backend → Keycloak OIDC discovery에서 로컬 자체서명 TLS 신뢰 실패**가 재현 확인됨. DNS/localhost 라우팅만의 문제라는 가설은 배제하거나 후순위로 내릴 수 있음.
+- `NODE_TLS_REJECT_UNAUTHORIZED=1`인 상태에서 실험했으며, 앱 코드나 Docker 재설치 문제 아님. 실제 서버 수정·API 복구는 아직 실행 검증되지 않음.
+- 공식 GENIE.AI 문서: https://genie-ai-7e342b.opensource.unicc.org/docs/configure/local-dev-self-signed/ : 로컬 단일 PC *temporary bypass* `NODE_TLS_REJECT_UNAUTHORIZED=0`는 Backend와 Document Repository 둘에 적용; 운영/LAN은 `NODE_EXTRA_CA_CERTS` 등 올바른 신뢰 체인 구성 필수. Compose가 `backend`, `document-repository`로 변수를 전달하도록 연결되어 있음.
+- 제안하는 **임시 로컬 검사 절차**: `.env`를 상위 도구 폴더로 백업한 뒤 기존 `NODE_TLS_REJECT_UNAUTHORIZED` 한 줄만 `0`으로 수정(중복 금지), `docker compose up -d --no-deps --force-recreate backend document-repository`; `docker exec ... printenv NODE_TLS_REJECT_UNAUTHORIZED` → `0`; Backend 내부 Node fetch → `HTTP: 200`; 브라우저 `/api/me`와 카테고리 요청의 503 해소 확인.
+- TLS 인증서 검증 비활성화는 토큰 탈취 위험이 있으므로 사용 종료 후 다시 `1`로 복구, 최종적으로 nginx 실제 인증서를 마운트하고 `NODE_EXTRA_CA_CERTS`로 신뢰. **특히 nginx 80/443과 Arango 8529의 0.0.0.0 포트 바인딩이 존재**하므로 동일 LAN/외부 접속에는 우회를 사용하지 말 것. `.env`와 민감 값은 저장소 및 대화로 전송하지 않음.
+- 공식 IEEE Train/Test 성적과 GENIE UI 구성은 별개.
