@@ -437,3 +437,15 @@
 - 다음: `ollama pull qwen3:1.7b` → `ollama list` 확인 → PowerShell에서 `reference/baseline.json` 기대 digest와 현재 Ollama `/api/tags` 전체 digest 비교. 일치 시 PC 기본 모델 저장소 `$env:USERPROFILE\.ollama\models`에서 v7.1의 `models/` 별도 복사본 생성(원본 변경 금지). 데이터 `SourceManifest.csv`, `Train.csv`, 관련 161 원천 파일도 별도 복사로 준비. 메뉴 3 원본 검증 이후 메뉴 4 Train만 실행, Test 600 실행 보류.
 - 설치된 버전 0.40.19가 기준 0.40.18과 다른 점은 재현성 메타데이터에 남길 것. 검증 전에 다운그레이드하거나 기존 모델 해시/기준 json를 수정하지 말 것.
 - 지금까지 Ollama 구동 모델이 없으며 공식 Train/Test 실행 또는 정확도 검증은 아직 없음.
+
+
+## 2026-12-03 · Qwen3 1.7B 모델 전체 digest 일치 확인 (Windows)
+
+**사용자 Windows Ollama 직접 실행 로그**
+- `ollama pull qwen3:1.7b` 성공: 1.4GB 모델 manifest 및 blob 다운로드 완료, `ollama list`에서 `qwen3:1.7b`, 접두사 `8f68893c685c`, 크기 1.4 GB 확인.
+- 독립 확인 명령으로 프로젝트 `reference/baseline.json`의 `model.digest`와 `http://127.0.0.1:11434/api/tags`에 있는 qwen3:1.7b **전체 digest 일치 `Model digest match: True` 사용자 보고**. 따라서 모델 변형/태그 불일치 없음.
+- Ollama 런타임은 PC 설치 `0.40.19`로 참조 `0.40.18`과 다름. 같은 모델 digest가 곧 같은 런타임 추론 결과를 보장하지 않으며, 이를 재현성 메타데이터에 기록해야 함.
+- 실제 배포된 v7.1 `run.py`를 직접 읽어 확인: `SERVER=http://127.0.0.1:11439`, `local_model`은 서비스 없을 때 `OLLAMA_MODELS=<root>/models`로 별도 `ollama serve` 프로세스를 시작하고 `/api/tags`의 `digest` 일치 여부를 강제. 즉 현재 PC 기본 `11434` 모델 다운로드가 **그대로 v7.1 전용 포트 11439에서 보인다고 할 수 없음**.
+- 모델 중복 다운로드 없이 연결하려면 일반 설치의 Ollama 기본 저장소 `$env:USERPROFILE\.ollama\models` 실제 존재 확인 뒤, **비어 있는** v7.1 `models` 경로에 Windows Junction으로 연결. 기존 데이터/모델 경로가 있으면 덮어쓰거나 삭제하지 말고 중단. 이 연결은 해당 Ollama 저장소를 읽으므로 모델 갱신 시 digest mismatch로 중단될 수 있으며 독립 보존 스냅샷과는 다름.
+- 다음 실제 Train 단계 전: `data/SourceManifest.csv`, `data/Train.csv`, 참조 원천 파일(전체 공식 패키지) **개인 PC 별도 복사본** 마련. 원본 Zindi Test 답안/자료를 개발·튜닝에 사용 금지, 공식 Test 평가 중복 실행/제출 보류.
+- 현재 **Train 9문항 실행 및 정답/근거 검증은 아직 시작하지 않았음**. 이전 합성 `270/270`, `40/40`, `48/48`은 그대로.
