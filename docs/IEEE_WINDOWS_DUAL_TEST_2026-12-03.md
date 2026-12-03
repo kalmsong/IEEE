@@ -228,3 +228,13 @@
 - 보안: `arango-vector-db` 호스트 포트 `0.0.0.0:8529` 및 nginx `0.0.0.0:80,443`는 로컬 루프백뿐 아니라 외부 인터페이스에 바인딩되어 있음. 로컬 실험용에서는 방화벽 또는 localhost 바인딩으로 제한 필요. 이전 `.env` 로컬 테스트용 이메일 placeholder는 운영 구성으로 재사용 금지. 자체서명 인증서가 나타날 수 있으며 도메인 일치 여부 확인.
 - 설치 경험의 마찰: `.env` 비밀번호/메일 발신/모바일 ID 예시값, Kong Nginx 버퍼 문자열 타입 등으로 사용자 부담이 컸음. 차후 Windows 사전 점검·안전한 초기화 키트에서 이러한 알려진 필수 설정을 **컨테이너 실행 전에 검증**하는 개선 과제로 기록.
 - GENIE.AI 웹·DB 구성 성공은 IEEE v7 공식 Train 9 / Test 600의 101+ 근거 재현 성과를 뜻하지 않음. 해당 평가는 별도 진행.
+
+
+## 2026-12-03 · GENIE.AI 웹 가입 시 SMTP 미구성으로 이메일 검증 차단
+- 사용자 제공 GENIE.AI/Keycloak 브라우저 화면: `We are sorry... Failed to send email, please try again later.`. 사용자가 여러 계정으로 가입을 시도했으나 모두 같은 지점에서 차단.
+- **진단:** 로그인·가입 이메일 발송 실패 메시지. `noreply@example.com` 로컬 형식용 `EMAIL_FROM`만 설정했고 실 SMTP가 없으므로 Verify Email required action이 있으면 메일 발송이 불가능함. 이전에 `KEYCLOAK_VERIFY_EMAIL=false`를 `.env`에 작성했더라도 **라이브 genie realm이 실제로 Off인지/기존 사용자에게 Required action이 남았는지 검증하지 않음**. SMTP가 근본 해결이라기보다 로컬 평가에는 불필요한 기능.
+- 공식 [GENIE.AI Quickstart Deployer](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-deployer/)는 SMTP 미설정이면 `KEYCLOAK_VERIFY_EMAIL=false` 또는 관리자로 `emailVerified=true` 설정을 명시. 기본 앱 사용자는 이미 프로비저닝된 `genie-admin` / `GENIE_ADMIN_PASSWORD`; 등록(registration) 불필요. Keycloak master admin은 `admin` / `KEYCLOAK_ADMIN_PASSWORD` 별개.
+- 로컬 시험에 가장 짧은 UI 복구: `https://localhost/auth/admin/`에서 master admin 로그인 → `genie` realm 선택 → Realm settings → Login → **Verify email Off** 저장. 기존 가입한 테스트 계정은 Users → Details → **Email verified On** 및 사용자별 **Required user actions에서 Verify Email 제거**. 이후 `https://localhost`에서 **Sign in**으로 `genie-admin` 로그인; 등록은 반복하지 않음.
+- 운영 환경에서 이메일 검증 Off는 권장하지 않으며 실제 SMTP·발신자 검증 복구 후 재활성화할 것. 기존 비밀번호/DB 볼륨/Compose 설정 유지; SMTP를 위해 외부 이메일·Gmail 연결 요구하지 않음.
+- 웹이 렌더링된 것은 사용자 화면으로 확인됐으나 **로그인 성공, GENIE.AI RAG 파이프라인, IEEE Train/Test 성능은 아직 미검증**.
+- [Keycloak Admin Guide](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/keycloak-admin-guide/).
