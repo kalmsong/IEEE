@@ -449,3 +449,10 @@
 - 모델 중복 다운로드 없이 연결하려면 일반 설치의 Ollama 기본 저장소 `$env:USERPROFILE\.ollama\models` 실제 존재 확인 뒤, **비어 있는** v7.1 `models` 경로에 Windows Junction으로 연결. 기존 데이터/모델 경로가 있으면 덮어쓰거나 삭제하지 말고 중단. 이 연결은 해당 Ollama 저장소를 읽으므로 모델 갱신 시 digest mismatch로 중단될 수 있으며 독립 보존 스냅샷과는 다름.
 - 다음 실제 Train 단계 전: `data/SourceManifest.csv`, `data/Train.csv`, 참조 원천 파일(전체 공식 패키지) **개인 PC 별도 복사본** 마련. 원본 Zindi Test 답안/자료를 개발·튜닝에 사용 금지, 공식 Test 평가 중복 실행/제출 보류.
 - 현재 **Train 9문항 실행 및 정답/근거 검증은 아직 시작하지 않았음**. 이전 합성 `270/270`, `40/40`, `48/48`은 그대로.
+
+
+## 2026-12-03 · PowerShell elseif 분리 입력으로 Ollama junction 생성 보류
+- 사용자 Windows PowerShell `IEEE_OneClick_v7_1_WindowsFix_20261203` 폴더에서 `$source="$env:USERPROFILE\.ollama\models"` 대입 성공. `if (-not (Test-Path $source)) { ... }`가 출력 없이 완료돼 원본 Ollama 모델 저장소가 **존재함**을 시사.
+- 이후 `elseif (...)`와 `else {...}`를 **별도 PowerShell 입력으로 전송**하여 각각 `CommandNotFoundException`. 따라서 `New-Item -ItemType Junction`은 **실행되지 않음**. `Get-Item .\models`의 `PathNotFound`는 그 결과. Ollama, 모델 digest, Python 및 IEEE 풀이기 문제 아님.
+- 간단 재시도(현재 같은 PowerShell에서 `$source` 유지): `New-Item -ItemType Junction -Path ".\models" -Target "$source"` → `Get-Item .\models | Select-Object Name,LinkType,Target`. 기존 경로 생성/덮어쓰기 없음이 확인된 현재 로그에서만 안전한 방식. 다른 창에서 실행하면 `$source` 재설정해야 함.
+- 연결된 폴더는 Ollama 모델 파일을 재다운로드하지 않도록 하는 링크이지, 공식 Train 실행 성공을 뜻하지 않음. 이후 데이터 `data/SourceManifest.csv`/Train/원천 자료 사본과 포트 `11439` 실제 모델 로드 확인 필요. Test 실행 보류.
