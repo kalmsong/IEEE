@@ -419,3 +419,12 @@
 - **정확한 해석:** v7.1 Windows 오프라인 계산·조인·안전 보류 경로 재현 완료. 88개의 성공은 *합성 문제*이며 공식 IEEE Train 9문항 또는 Test 600문항 통과 수가 아니다. Ollama/외부 모델 미사용.
 - 다음 단계는 `data/SourceManifest.csv`, `data/Train.csv` 및 참조 원천 파일, 필요 모델 `models/` 또는 Ollama 등을 개인 PC 별도 복사본에 준비한 후, 메뉴 3 데이터 구조 검사를 거쳐 메뉴 4의 **공식 Train 9문항만** 검증. 공식 Test 메뉴 5는 이전 실행 중복 여부 확인, Train 근거 감사를 마치기 전까지 보류. 원본·기존 Mac 체크포인트 및 비공개 자료 보존.
 - `models/` 없음, Ollama PATH 없음은 새 ZIP 배포물이 모델/공식 데이터를 포함하지 않기 때문. 추가 설치를 합성 검증의 전제조건으로 제시하지 않음.
+
+
+## 2026-12-03 · Windows Ollama 설치 준비 및 v7.1 모델 무결성 요구 확인
+- 사용자 Windows v7.1 회귀 `270/270`, 합성 `40/40 + 6/6` 보류, 조인 `48/48 + 16/16` 보류 완료 후 실제 Train 9문항 재현 준비 요청.
+- 사용자 질문은 Windows Ollama 설치부터 할지 여부. **원래 공식 Train에 사용할 데이터와 모델은 여전히 미설치**: 로컬 v7.1 배포 ZIP에 `data/` 및 `models/` 없음.
+- 설치용 v7.1 ZIP을 확인한 실제 코드: `run.py`의 `SERVER='http://127.0.0.1:11439'`; `local_model`은 서버가 없으면 `OLLAMA_HOST=127.0.0.1:11439`, `OLLAMA_MODELS=<working dir>/models`, `OLLAMA_NO_CLOUD=1`로 `ollama serve` 하위 프로세스를 실행함. 이후 `/api/tags`의 모델 이름 및 **digest 동등성**을 엄격 검사.
+- 동봉 `reference/baseline.json`의 예상 모델 메타데이터는 `model='qwen3:1.7b'`, `digest='8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7'`, `ollama='0.40.18'` (참조 버전 로그, 실제로는 서버 버전 동등성 강제하지 않음). 동일 이름의 Ollama 모델이 최신 풀로 바뀌면 해시 불일치 가능; **임의 `ollama pull qwen3:1.7b`만으로 Train 실행 보장할 수 없음**.
+- 우선 **Windows용 공식 Ollama 설치** https://ollama.com/download/windows ; 새 PowerShell에서 `ollama --version`, `ollama list` 출력 확인. 기본 Windows Ollama 서버는 `127.0.0.1:11434`, v7.1은 별도 11439를 사용하므로 분리 가능. 모델은 정확한 digest/실제 `models/` 사본 검증 후 준비.
+- 다음 단계: 공식 데이터의 *별도 복사본* (`data/SourceManifest.csv`, `data/Train.csv`, `data/sources/*`)과 모델의 인증된 로컬 사본, `reference/baseline.json` 해시를 교차검증; 메뉴 **3 → 4**만 실행. 메뉴 5 Test 600은 중복 실행 여부/Train 감사 완료 전 금지. 현재 Windows 모델 성능 아직 미측정.
