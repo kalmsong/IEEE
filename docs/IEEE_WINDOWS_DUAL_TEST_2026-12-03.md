@@ -395,3 +395,16 @@
 - manifest `verified / 160 checked`. 원본 Train/Test 데이터 입력·모델 호출/점수 평가 없음.
 - 다음: 사용자는 기존 v7 폴더 복사 백업 후 **패치 ZIP만 해당 폴더에 병합**, `START_WINDOWS.cmd` 메뉴 **2 → 9 → 10**, `WinError 32` 재발 여부와 `results/code_checks.json` 확인. 테스트 통과 전 공식 Train 9/Test 600 실행 금지. 테스트 중 실제 공식 데이터·모델 부재는 별도 단계.
 - 변경으로 엔진 해시가 달라져, 이전 공식 실행 체크포인트를 수정 코드와 동일 실행 결과로 혼합/재사용 금지.
+
+
+## 2026-12-03 · 사용자 Windows v7.1 코드 검사 270/270 통과 확인
+
+**사용자가 실제 Windows PC에서 실행한 v7.1 결과**
+- 사용 폴더: `IEEE_OneClick_v7_1_WindowsFix_20261203` (새 위치 Downloads, 기존 v7.0과 별도 설치).
+- Windows PowerShell/START_WINDOWS.cmd 첫 실행에서 Python 3.12 `.venv` 생성 및 `requirements.txt` 전체 설치 성공.
+- `Offline code preflight: passed · 270 tests · 0 skipped module(s)`. 결과 `results/code_checks.json`; `FINAL_STATUS.md`는 `코드 검사: passed`.
+- 이전 v7.0 Windows 실패 `FAILED (errors=49)` / `WinError 32` SQLite/GPKG 파일 잠금은 **이 실행에서는 나타나지 않음**. v7.1 파일 핸들 종료 패치의 Windows 효과 사용자 로그로 확인.
+- 로그의 임시 디렉터리 `data/Test.csv`, `models/`, Ollama PATH 미발견은 **검증기 내부 결손 자료·분리 정책 검사에서 나오는 진단 문자열**이며, 전체 프로젝트의 실제 `data/SourceManifest.csv`, `Train.csv`, `Test.csv`, `models/` 부재는 그대로. 아직 실제 대회 실행 환경은 준비되지 않음.
+- **실제 IEEE Train 9개 / Test 600개 실행 수 및 점수는 0 / 미검증**. 합성 및 회귀 통과를 정답률로 환산하지 않음.
+- 권장 즉시 후속: 같은 메뉴에서 **9**(합성 40/40 + 보류 6/6) → **10**(신규 조인 합성 48/48 + 보류 16/16), 로그 확인 후 별도 복사한 공식 Train 자료/모델 사용 계획을 세운다. Ollama 설치·공식 Test 실행은 현재 단계에서 필요 없음.
+- IEEE v7.1 코드는 이전 v7.0과 해시가 다르므로 이전 실행 체크포인트와 동일 버전 기록으로 합치지 않음. 공식 Test는 개발/튜닝에 사용하지 않고 승인된 추론·감사만 수행.
