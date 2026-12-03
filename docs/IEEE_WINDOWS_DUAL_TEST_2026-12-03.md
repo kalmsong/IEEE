@@ -270,3 +270,13 @@
 - 공식 [Admin Dashboard](https://genie-ai-7e342b.opensource.unicc.org/docs/frontend/admin-dashboard/)에 별도 페이지 `/admin`와 Knowledge Hierarchy, Document Management, System Health 등 관리자 탭이 기술되어 있음. [Quickstart User](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-user/)는 admin role이 없으면 Administration 링크가 숨겨진다고 설명. 인증/권한 상세 부분은 상위 docs의 설명과 일부 구현 세부가 모순될 수 있으므로 URL 접근만으로 역할이 적절한지 단정하지 않음.
 - 진단 우선순위: `https://localhost/admin`에 직접 접속하여 관리자 화면/권한 거부 여부 확인. `Standard Account`로는 관리자 권한이 없을 가능성이 크므로, 테스트 시 원래 설치 과정에서 provision된 `genie-admin` 계정(`GENIE_ADMIN_PASSWORD`는 비공개)을 사용. Keycloak 시스템 `admin` 계정과 혼동하지 말 것. 다른 계정에 admin role 부여는 꼭 필요한 경우에만 명시적으로 수행.
 - **현재 상태:** Web UI 로그인·Settings 렌더링 확인, Knowledge Hierarchy 관리 UI 접근과 RAG 기능은 여전히 미검증.
+
+
+## 2026-12-03 · Admin Dashboard system health API 조회 실패
+
+- 사용자 제공 GENIE.AI 브라우저 `https://localhost/admin` 화면에서 Admin Dashboard 8개 탭 접근 및 렌더링 확인. 다만 상단 붉은 배너 `Failed to load system health data`, System Health `System health is unavailable right now.`, Resource Usage `Resource usage is unavailable right now.`, KPI 4개 수치 모두 대시 `—` 표시.
+- Admin Dashboard UI가 렌더링된 것과 `/api/admin/system-health` 데이터 fetch 성공 및 관리자 API 인가 성공은 별도. 최근 일반 계정 Settings에는 `Standard Account` 표시가 있었으므로 **실제 관리자 Role/Access Token 검증 안 됨**. GENIE.AI 문서에는 admin router가 인증만 요구하고 tab 자체에 admin role gating이 없다는 설명도 있으므로 화면 노출만으로 권한 확인 금지.
+- 공식 Admin Dashboard 문서: health tab의 서비스 현황은 `/api/admin/system-health`, analytics `/api/admin/analytics/overview`, 모니터링은 OTel/VictoriaMetrics 등을 사용. 현재 사용자 실행은 Compose core만, OPEA profile과 observability가 활성화되었는지 확인되지 않음. **오류 원인은 미확정**: (a) API 접근/역할 401/403, (b) 라우팅 404/502, (c) 일부 AI/관측 서비스 미구동으로 5xx/조회 불가 등 가능.
+- 저부담 다음 검증: **Knowledge Hierarchy**, **Document Management** 각각 열어 UI/읽기 동작 확인 (데이터 생성·업로드는 보류). 두 탭 모두 오류라면 브라우저 DevTools Network에서 `/api/admin/system-health`의 HTTP status와 response만 확인해 원인 분리. 민감한 쿠키/Auth 헤더 및 전체 HAR 파일을 공유하지 않음. `Run Diagnostics` 등 상태 변화를 유발할 수 있는 작업은 지금 수행하지 않음.
+- 하위 지식 분류/근거검색을 검증하기 전 OPEA/GPU profile을 추가 실행하지 않음; 일반 설치 core 건강과 검색 AI 작동은 다름. 이전 IEEE Train/Test 101+ 목표와 독립된 사용자 인터페이스 체험 결과.
+- refs: https://genie-ai-7e342b.opensource.unicc.org/docs/frontend/admin-dashboard/ ; https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/
