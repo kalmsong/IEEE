@@ -329,3 +329,12 @@
 - 따라서 **복구 미완료**. 단순하게 `.env`에 키가 있다는 사실만으로 컨테이너에 적용됐다고 가정하지 않음. 공식 [self-signed local-dev docs](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/local-dev-self-signed/)는 `docker-compose.yaml`에서 Backend `NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED:-1}`를 가져오며 재생성이 필요하다고 명시.
 - 다음은 민감값을 노출하지 않는 두 가지 상태 비교: `docker exec genie_ai_source-backend-1 printenv NODE_TLS_REJECT_UNAUTHORIZED`, `(docker compose config --format json | ConvertFrom-Json).services.backend.environment.NODE_TLS_REJECT_UNAUTHORIZED`. 양쪽 1이면 `.env`에서 비활성화가 안 됐거나 PowerShell 환경변수 우선순위/파일 경로 확인 필요; Compose 0/Runtime 1이면 컨테이너가 재생성되지 않은 것; 둘 다 0인데 자체서명 오류면 실행 중 Node.js 환경과 프록시를 별도 진단.
 - 비파괴·보안 원칙 유지: 원인 확정 전 전체 서비스/볼륨 변경 금지. `NODE_TLS_REJECT_UNAUTHORIZED=0`은 로컬 임시 확인만 사용하며 설치 완료 후 CA 신뢰 방식으로 전환. 포트 80/443/8529의 `0.0.0.0` 노출도 사전 격리 필요.
+
+
+## 2026-12-03 · TLS Compose/Runtime 설정 모두 1 확인
+- 사용자 최신 확인 `docker exec genie_ai_source-backend-1 printenv NODE_TLS_REJECT_UNAUTHORIZED` = `1`; `(docker compose config --format json | ConvertFrom-Json).services.backend.environment.NODE_TLS_REJECT_UNAUTHORIZED` = `1`. 따라서 이전에 제안한 localhost 전용 인증서 검증 우회는 **Compose/실행 컨테이너 모두 미반영**.
+- 확정된 최초 장애는 Backend → localhost Keycloak OIDC discovery fetch의 `DEPTH_ZERO_SELF_SIGNED_CERT`. `.env` 수정 후에도 Compose가 1이면 PowerShell 환경변수 우선순위, 파일 내용·작업 경로·중복 설정 등 미확정. 비밀번호나 DB 내용 문제로 돌리지 않음.
+- **가장 단순한 임시 실험**: 이미 열려 있는 동일 PowerShell 세션에서 `$env:NODE_TLS_REJECT_UNAUTHORIZED='0'`을 명시적으로 설정 → `docker compose up -d --no-deps --force-recreate backend document-repository` → `docker exec genie_ai_source-backend-1 printenv NODE_TLS_REJECT_UNAUTHORIZED`로 0을 확인. 필요한 경우 Node 내부 OIDC fetch의 HTTP 200과 UI /api/me 503 해소로 최종 검증.
+- 이는 Docker Compose 환경변수 치환 규칙으로 런타임 값을 전달하는 방식이며 `.env`를 영구 수정하지 않음. 새로운 PowerShell에서 `docker compose` 재생성하면 다시 1이 적용될 수 있음. 원래 `NODE_TLS_REJECT_UNAUTHORIZED=1` 안전 기본값으로 돌아가는 점과, 실험 종료 후 신뢰 CA 설치가 필요하다는 사실을 사용자에게 명시.
+- 공식 source [self-signed local-dev doc](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/local-dev-self-signed/) `backend`/ `document-repository`는 `NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED:-1}`로 Compose 설정 주입. **0 사용 시 인증서 검증 전부 비활성화 → 로컬·임시만 가능**, LAN/운영 불가. 현재 0.0.0.0:80/443/8529 바인딩도 별도 위험.
+- 아직 이번 우회 재생성 실행 및 HTTP 200 관찰은 없으므로 성공으로 기록 금지.
