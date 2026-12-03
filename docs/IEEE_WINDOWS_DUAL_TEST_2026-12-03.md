@@ -166,3 +166,13 @@
 - **금지:** `docker compose down -v`, Postgres/Keycloak 볼륨 삭제, `.env` 재생성, 추측만으로 관리자 비밀번호 변경, 독립적 문제로 전체 재설치. 공식 가이드의 일반 오류 복구 제안도 현재 원인 검증과 백업 없이 적용 금지.
 - 참조 [GENIE.AI Docker Compose Setup](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/), [Keycloak Admin Guide](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/keycloak-admin-guide/).
 - 이 결과는 GENIE.AI 설치 검증이며 IEEE 공식 Train 9 / Test 600의 정확도·답변 재현 성과와 무관.
+
+
+## 2026-12-03 · Keycloak realm 초기화 실패 원인: EMAIL_FROM null
+- 사용자가 전달한 `docker logs --tail 100 genie_ai_source-keycloak-config-1`: Spring Boot config tool starts successfully, Keycloak version 26.8.2 API 연결 성공, `genie-realm.yaml` import 때 `Cannot create realm 'genie': HTTP 400 Bad Request ... Invalid sender address 'null'`가 반복 발생(로그에 attempt 4/10, 5/10). `docker inspect ... .State.Health`는 그 시점 `starting`, health probes ExitCode 1 지속.
+- **원인 확정:** Keycloak realm의 SMTP `from` 발신자 값이 null/유효하지 않아 realm 생성 400. 현재 시점에는 Keycloak 서버 자체·DB 인증 장애가 아님.
+- 공식 GENIE.AI 환경변수 문서 [Environment variables](https://genie-ai-7e342b.opensource.unicc.org/docs/reference/env-vars/)에 `EMAIL_FROM` 항목 명시. 공식 배포 가이드 [Deployer Quickstart](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-deployer/)에 SMTP 미구성 시 `KEYCLOAK_VERIFY_EMAIL=false` 지시. Ansible README는 realm `smtpServer` 블록이 항상 포함되므로 `EMAIL_FROM`이 빈 경우 import 단계에서 실패한다고 명시.
+- **로컬 전용 보수적 복구:** `GENIE_AI_SOURCE/.env` 백업을 repo **밖의** 설치 도구 폴더에 저장 → 파일의 `EMAIL_FROM`을 유효한 형식의 발신자 메일(예: `noreply@example.com`, 테스트용이며 실제 발송 불가)로 설정 → 실제 SMTP가 없다면 `KEYCLOAK_VERIFY_EMAIL=false` 설정. 실메일 없이 암호 재설정 기능을 사용하지 않을 경우 `KEYCLOAK_RESET_PASSWORD=false`도 권장. 중복 활성 변수 정의에 유의. 비밀번호·토큰 원본 업로드 금지.
+- `docker compose config`에서 `services.keycloak-config.environment`의 `EMAIL_FROM` 또는 해당 변수 전달 경로(템플릿 치환/설정)에만 선택적으로 유효값이 반영되는지 확인. **파일 전체 Compose JSON은 민감정보를 포함할 수 있어 출력·업로드 금지**.
+- 변경 후 `docker compose up -d --no-deps --force-recreate keycloak-config`, 로그에서 realm import 성공을 확인. 그 후 필요 시 `docker compose up -d`로 종속 서비스 시작. 실제 성공·웹 접속/AI 답변은 아직 미확인.
+- 도메인 `example.com`은 실제 이메일 발신 수단이 아니므로 **로컬 테스트에만 사용**, 실서비스에서는 소유한 발신주소·SMTP 제공자 연결 및 이메일 검증 다시 활성화 필요. `down -v`/볼륨 초기화/다른 정상 DB 시크릿 수정 금지.
