@@ -187,3 +187,15 @@
 - **다음 비파괴 판별**: 최신 `docker logs --tail 400 genie_ai_source-keycloak-config-1`에서 ERROR/Invalid sender/HTTP 400/realm import/status 부분만 필터. 정확한 에러가 여전히 sender null이면 `.env`의 `EMAIL_FROM` **활성 줄 수와 유효성**, Docker Compose가 `keycloak-config`에 제공한 값의 유무, `configs/keycloak/genie-realm.yaml` 템플릿 치환 경로를 확인. SMTP가 없는 로컬 전용 설정 `KEYCLOAK_VERIFY_EMAIL=false`의 적용 여부도 확인. 실제 값/secret은 공개 로그에 포함하지 말 것.
 - 서버 재실행, 볼륨 재설정, `.env` 삭제 금지. 다음 원인이 확인될 때까진 추측으로 추가 값을 바꾸지 않는다.
 - 참조 [공식 env reference](https://genie-ai-7e342b.opensource.unicc.org/docs/reference/env-vars/), [공식 quickstart](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-deployer/). 공식 문서는 `EMAIL_FROM`을 Keycloak realm SMTP 발신 주소로 지정함.
+
+
+## 2026-12-03 · Keycloak realm 모바일 클라이언트 placeholder 400 에러
+**근거:** 사용자의 PowerShell `docker logs --tail 500 genie_ai_source-keycloak-config-1` 필터 결과(2026-12-03 00:46–00:47 UTC).
+
+- 이전 `EMAIL_FROM` 누락으로 발생한 `Invalid sender address 'null'` 오류는 최신 로그에는 나타나지 않으며, Keycloak realm 초기화가 *모바일 client 생성 단계*로 진행됨.
+- `Attempt 2/10`부터 `Attempt 5/10`까지 동일 오류 반복: `Cannot create client 'genie-mobile-<institution>' in realm 'genie': Create method returned status Bad Request (Code: 400); expected status: Created (201). Error: invalid_input`.
+- GENIE.AI 공식 [Environment variables](https://genie-ai-7e342b.opensource.unicc.org/docs/reference/env-vars/) 및 [Installation Guide](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/install-guide/)가 `KC_MOBILE_CLIENT_ID=genie-mobile-<institution>`, `KC_MOBILE_REDIRECT_SCHEME=com.<institution>.genieai`를 실제 조직별 값으로 치환할 예시로 문서화함.
+- **유력 원인:** 위 기본 placeholder가 런타임 Keycloak 클라이언트 ID에 그대로 포함됨. `invalid_input`은 Keycloak에서 client 생성 거부. 실제 설정 전달 경로 `keycloak-config` 환경/템플릿 구성은 재생성 후 확인 필요; 완전한 해결로 보고하지 않음.
+- **로컬 테스트 변경 제안:** `.env`를 작업 폴더 외부에 백업 후 `KC_MOBILE_CLIENT_ID=genie-mobile-local`, `KC_MOBILE_REDIRECT_SCHEME=com.local.genieai`로 지정. 기존 활성 정의가 있다면 중복 없이 치환. `docker compose config --format json` 중 `services.keycloak-config.environment` 두 변수만 선택적으로 확인(전체 config는 비밀값 노출 가능).
+- 이후 **keycloak-config만** `docker compose up -d --no-deps --force-recreate keycloak-config`, `docker logs --tail 60 genie_ai_source-keycloak-config-1`로 검사. 정상 완료 후에만 전체 의존 서비스 `docker compose up -d` 및 웹 접근 검증. 보안상 DB/Kong 볼륨 삭제·전체 재설치·secret 재발급 금지.
+- 현재까지 PostgreSQL, Redis, Kong, ArangoDB, Keycloak 본체 = healthy; `keycloak-config` 실패로 Backend 기동 미확인. 공식 IEEE Test 점수와 무관.
