@@ -456,3 +456,11 @@
 - 이후 `elseif (...)`와 `else {...}`를 **별도 PowerShell 입력으로 전송**하여 각각 `CommandNotFoundException`. 따라서 `New-Item -ItemType Junction`은 **실행되지 않음**. `Get-Item .\models`의 `PathNotFound`는 그 결과. Ollama, 모델 digest, Python 및 IEEE 풀이기 문제 아님.
 - 간단 재시도(현재 같은 PowerShell에서 `$source` 유지): `New-Item -ItemType Junction -Path ".\models" -Target "$source"` → `Get-Item .\models | Select-Object Name,LinkType,Target`. 기존 경로 생성/덮어쓰기 없음이 확인된 현재 로그에서만 안전한 방식. 다른 창에서 실행하면 `$source` 재설정해야 함.
 - 연결된 폴더는 Ollama 모델 파일을 재다운로드하지 않도록 하는 링크이지, 공식 Train 실행 성공을 뜻하지 않음. 이후 데이터 `data/SourceManifest.csv`/Train/원천 자료 사본과 포트 `11439` 실제 모델 로드 확인 필요. Test 실행 보류.
+
+
+## 2026-12-03 · Windows Ollama model junction 연결 실제 성공
+- 사용자 Windows PowerShell 실행 성공: `New-Item -ItemType Junction -Path ".\\models" -Target "$source"` → `d----l models`; 이어서 `Get-Item .\\models | Select-Object Name,LinkType,Target` → `models Junction {C:\\Users\\da\\.ollama\\models}`.
+- **확정:** v7.1 프로젝트 `models` 경로가 Ollama 기본 모델 저장소를 바라보는 Junction임. 이 작업은 모델 복제/재다운로드 없이 완료. 이전 `qwen3:1.7b` 전체 digest는 baseline과 True로 확인함.
+- 실행 코드 `run.py` 실제 재확인: 공식 `check`는 `data/SourceManifest.csv` 필수, `train`은 추가로 `data/Train.csv`, `reference/baseline.json`, `submission/audit_test_quality.py`가 필수. `train` 시 별도 `11439` 포트에서 `OLLAMA_MODELS=ROOT/models`로 Ollama 서버 자동 실행하고 digest를 확인함. `check`는 모델을 시작하지 않음.
+- **다음:** Windows/다운로드 경로에서 `SourceManifest.csv`와 `Train.csv` 및 참조 소스 파일의 *이미 보유한 공식 자료 위치* 먼저 확인. 없다면 Mac 원본 또는 공식 다운로드를 새 v7.1 `data/`로 **복사본**만 옮기되 SourceManifest의 상대 경로 구조를 유지. `reference/baseline.json` 해시 검증을 통과하기 전에는 문제풀이나 공식 Test를 시작하지 않음. 메뉴 `3` 원본 점검 → `4` Train 9개 실행.
+- 공식 Test 600은 중복 실행/원본 무결성/Train 검증을 확인하기 전까지 보류. 설정/원본 수치 변경, 모델 재다운로드 불필요.
