@@ -199,3 +199,9 @@
 - **로컬 테스트 변경 제안:** `.env`를 작업 폴더 외부에 백업 후 `KC_MOBILE_CLIENT_ID=genie-mobile-local`, `KC_MOBILE_REDIRECT_SCHEME=com.local.genieai`로 지정. 기존 활성 정의가 있다면 중복 없이 치환. `docker compose config --format json` 중 `services.keycloak-config.environment` 두 변수만 선택적으로 확인(전체 config는 비밀값 노출 가능).
 - 이후 **keycloak-config만** `docker compose up -d --no-deps --force-recreate keycloak-config`, `docker logs --tail 60 genie_ai_source-keycloak-config-1`로 검사. 정상 완료 후에만 전체 의존 서비스 `docker compose up -d` 및 웹 접근 검증. 보안상 DB/Kong 볼륨 삭제·전체 재설치·secret 재발급 금지.
 - 현재까지 PostgreSQL, Redis, Kong, ArangoDB, Keycloak 본체 = healthy; `keycloak-config` 실패로 Backend 기동 미확인. 공식 IEEE Test 점수와 무관.
+
+
+## 2026-12-03 · 모바일 클라이언트 설정 변경 후 첫 인증 초기화 로그
+- 사용자 최신 `docker logs --tail 70 genie_ai_source-keycloak-config-1`는 `Attempt 1/10: Running Keycloak realm configuration...`, `Starting KeycloakConfigApplication v6.5.0`, `No active profile set`까지만 포함. **아직 Import 결과, 성공·실패, health 결과 없음**.
+- 이 로그만으로 이전 `genie-mobile-<institution>` invalid_input 해결 여부를 주장하지 않음. 새 구성 반영 후 인증 초기화가 시작된 것이 확인된 전부.
+- 비파괴 후속 검사: `docker ps -a --filter "name=genie_ai_source-keycloak-config-1" --format "table {{.Names}}\t{{.Status}}"`, `docker logs --tail 100 genie_ai_source-keycloak-config-1`. 새 로그의 최초 ERROR 또는 성공 종료를 기준으로 판단하며 `.env`/DB/Compose 수정이나 `docker compose up -d` 중복 호출은 보류.
