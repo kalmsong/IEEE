@@ -176,3 +176,14 @@
 - `docker compose config`에서 `services.keycloak-config.environment`의 `EMAIL_FROM` 또는 해당 변수 전달 경로(템플릿 치환/설정)에만 선택적으로 유효값이 반영되는지 확인. **파일 전체 Compose JSON은 민감정보를 포함할 수 있어 출력·업로드 금지**.
 - 변경 후 `docker compose up -d --no-deps --force-recreate keycloak-config`, 로그에서 realm import 성공을 확인. 그 후 필요 시 `docker compose up -d`로 종속 서비스 시작. 실제 성공·웹 접속/AI 답변은 아직 미확인.
 - 도메인 `example.com`은 실제 이메일 발신 수단이 아니므로 **로컬 테스트에만 사용**, 실서비스에서는 소유한 발신주소·SMTP 제공자 연결 및 이메일 검증 다시 활성화 필요. `down -v`/볼륨 초기화/다른 정상 DB 시크릿 수정 금지.
+
+
+## 2026-12-03 · EMAIL_FROM 설정 변경 이후에도 keycloak-config unhealthy
+**근거:** 사용자가 붙여 넣은 Windows 로그 `docker compose up -d --no-deps --force-recreate keycloak-config` 및 후속 `docker compose up -d`.
+
+- 새 `keycloak-config` 컨테이너는 `[+] up 1/1 Started` 확인. 사용자가 출력한 **그 직후의 짧은** `docker logs --tail 40`에는 `Attempt 1/10`, `Started KeycloakConfigApplication`, `Importing file 'file:/config/genie-realm.yaml'`까지만 있고 최종 결과는 없음.
+- 그 후 `docker compose up -d`는 `[+] up 23/23` 과정에서 `dependency failed to start: container genie_ai_source-keycloak-config-1 is unhealthy`로 종료. **발신자 null 에러가 재발했는지 여부는 이 로그에 없음**. 이전 `EMAIL_FROM` 수정이 실제 realm 템플릿에 반영됐다는 증거도 없음.
+- `kong`, `arango-vector-db`, `postgres`, `redis-cache`, `keycloak`, `frontend`는 건강한 상태. `kong-config`·`nginx`는 Started이지만 health/route/HTTP 응답 미검증; `backend`, `document-repository`는 Keycloak 설정 의존성으로 기동하지 못함.
+- **다음 비파괴 판별**: 최신 `docker logs --tail 400 genie_ai_source-keycloak-config-1`에서 ERROR/Invalid sender/HTTP 400/realm import/status 부분만 필터. 정확한 에러가 여전히 sender null이면 `.env`의 `EMAIL_FROM` **활성 줄 수와 유효성**, Docker Compose가 `keycloak-config`에 제공한 값의 유무, `configs/keycloak/genie-realm.yaml` 템플릿 치환 경로를 확인. SMTP가 없는 로컬 전용 설정 `KEYCLOAK_VERIFY_EMAIL=false`의 적용 여부도 확인. 실제 값/secret은 공개 로그에 포함하지 말 것.
+- 서버 재실행, 볼륨 재설정, `.env` 삭제 금지. 다음 원인이 확인될 때까진 추측으로 추가 값을 바꾸지 않는다.
+- 참조 [공식 env reference](https://genie-ai-7e342b.opensource.unicc.org/docs/reference/env-vars/), [공식 quickstart](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-deployer/). 공식 문서는 `EMAIL_FROM`을 Keycloak realm SMTP 발신 주소로 지정함.
