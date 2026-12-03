@@ -322,3 +322,10 @@
 - 제안하는 **임시 로컬 검사 절차**: `.env`를 상위 도구 폴더로 백업한 뒤 기존 `NODE_TLS_REJECT_UNAUTHORIZED` 한 줄만 `0`으로 수정(중복 금지), `docker compose up -d --no-deps --force-recreate backend document-repository`; `docker exec ... printenv NODE_TLS_REJECT_UNAUTHORIZED` → `0`; Backend 내부 Node fetch → `HTTP: 200`; 브라우저 `/api/me`와 카테고리 요청의 503 해소 확인.
 - TLS 인증서 검증 비활성화는 토큰 탈취 위험이 있으므로 사용 종료 후 다시 `1`로 복구, 최종적으로 nginx 실제 인증서를 마운트하고 `NODE_EXTRA_CA_CERTS`로 신뢰. **특히 nginx 80/443과 Arango 8529의 0.0.0.0 포트 바인딩이 존재**하므로 동일 LAN/외부 접속에는 우회를 사용하지 말 것. `.env`와 민감 값은 저장소 및 대화로 전송하지 않음.
 - 공식 IEEE Train/Test 성적과 GENIE UI 구성은 별개.
+
+
+## 2026-12-03 · NODE_TLS 수정 뒤 OIDC fetch 여전히 인증서 오류
+- 사용자 Windows PowerShell에서 재실행한 Backend 컨테이너 내부 Node.js OIDC discovery 테스트 결과가 여전히 **`ERROR: DEPTH_ZERO_SELF_SIGNED_CERT`**. 이전 안내에서 `.env NODE_TLS_REJECT_UNAUTHORIZED=0` 및 `backend document-repository` 재생성을 제안했으나 사용자가 둘을 실제로 수행했는지는 이 출력만으로 확인되지 않음.
+- 따라서 **복구 미완료**. 단순하게 `.env`에 키가 있다는 사실만으로 컨테이너에 적용됐다고 가정하지 않음. 공식 [self-signed local-dev docs](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/local-dev-self-signed/)는 `docker-compose.yaml`에서 Backend `NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED:-1}`를 가져오며 재생성이 필요하다고 명시.
+- 다음은 민감값을 노출하지 않는 두 가지 상태 비교: `docker exec genie_ai_source-backend-1 printenv NODE_TLS_REJECT_UNAUTHORIZED`, `(docker compose config --format json | ConvertFrom-Json).services.backend.environment.NODE_TLS_REJECT_UNAUTHORIZED`. 양쪽 1이면 `.env`에서 비활성화가 안 됐거나 PowerShell 환경변수 우선순위/파일 경로 확인 필요; Compose 0/Runtime 1이면 컨테이너가 재생성되지 않은 것; 둘 다 0인데 자체서명 오류면 실행 중 Node.js 환경과 프록시를 별도 진단.
+- 비파괴·보안 원칙 유지: 원인 확정 전 전체 서비스/볼륨 변경 금지. `NODE_TLS_REJECT_UNAUTHORIZED=0`은 로컬 임시 확인만 사용하며 설치 완료 후 CA 신뢰 방식으로 전환. 포트 80/443/8529의 `0.0.0.0` 노출도 사전 격리 필요.
