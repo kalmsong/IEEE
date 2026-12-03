@@ -101,3 +101,19 @@
 - **절대 우선 실행하지 말 것:** `docker compose down -v`/볼륨 삭제, `docker system prune --volumes`, `.env` 삭제·재생성, 반복 `docker compose up -d`, `--profile opea`/GPU 서비스 실행.
 - 에러 로그에는 비밀번호·토큰·개인 식별정보가 포함될 수 있어 공유 전 가리도록 안내. 진단 이후 상태에 따라 가장 좁은 범위만 고쳐 다시 시작.
 - 근거: [공식 Compose 문제 해결 문서](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/), [공식 개발자 빠른 시작](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-developer/).
+
+
+## 2026-12-03 · GENIE.AI 컨테이너 실패 원인 확정 및 .env 비파괴 복구 도구
+
+사용자 실제 Docker 로그:
+- `postgres`: `Database is uninitialized and superuser password is not specified` → **`POSTGRES_PASSWORD` 공란**.
+- `redis-cache`: `requirepass` 인수 누락 → **`TRANSLATION_CACHE_PASSWORD`가 빈 값으로 전달**.
+- `keycloak`: `bootstrap-admin-username available only when bootstrap admin password is set` → **`KEYCLOAK_ADMIN_PASSWORD` 누락으로 KC 부트스트랩 비밀번호 공란**.
+- `postgres-init`: `PostgreSQL not ready after 30 attempts`는 DB 시작 실패에 연쇄된 현상.
+- C 드라이브 여유 **36.44GB**. 디스크 부족이 현재 로그의 직접 원인이라는 증거는 없음.
+- 공식 GENIE.AI 설치 문서도 `docker compose config`는 공란 비밀번호를 오류로 감지하지 않고, 실제 컨테이너 시작 시 비로소 실패한다고 명시함: https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/install-guide/
+
+**복구안:** 별도 다운로드 키트 `GENIE_AI_Repair_Env_Windows_20261203.zip`에는 `REPAIR_GENIE_ENV.cmd`와 `.ps1` 및 한국어 가이드가 들어 있음. 기존 루트 `.env`가 있을 때에만 실행. 우선 Git 작업폴더 밖의 `GENIE_PRIVATE_BACKUPS_DO_NOT_SHARE`에 백업을 만들고, 내부 서비스용 10개 필수 키 중 **누락·공란·알려진 예시값**만 CSPRNG의 서로 다른 임의 값으로 채움. 기존 비어 있지 않은 실사용 값은 보존. `.env`/백업은 업로드·Git에 추가 금지.
+- 복구 키트 자체는 **Windows PowerShell 5.1 실기기 테스트를 아직 못 했으며** ZIP 구조·파일 무결성만 검사함. Windows에서 실행 실패 시 비밀값을 가린 메시지만 확인.
+- Docker를 자동으로 실행하거나 볼륨을 지우지 않음. 적용 순서: `docker compose stop`(볼륨 보존) → 새 도구 더블클릭 → `docker compose config --quiet` → `docker compose up -d` → `docker compose ps -a`. 기존 DB가 이미 초기화된 운영 환경에서 비밀번호를 바꾸는 데 사용하면 안 되며 이 PC는 새 설치 평가용.
+- **`docker compose down -v`/볼륨 삭제/전체 `.env` 재생성 금지.** SMTP와 외부 모델 API 토큰은 자동 설정 대상이 아니며, 실제 서비스/인증/RAG 성공은 아직 미검증.
