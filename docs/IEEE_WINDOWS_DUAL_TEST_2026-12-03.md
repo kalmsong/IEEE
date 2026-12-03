@@ -408,3 +408,14 @@
 - **실제 IEEE Train 9개 / Test 600개 실행 수 및 점수는 0 / 미검증**. 합성 및 회귀 통과를 정답률로 환산하지 않음.
 - 권장 즉시 후속: 같은 메뉴에서 **9**(합성 40/40 + 보류 6/6) → **10**(신규 조인 합성 48/48 + 보류 16/16), 로그 확인 후 별도 복사한 공식 Train 자료/모델 사용 계획을 세운다. Ollama 설치·공식 Test 실행은 현재 단계에서 필요 없음.
 - IEEE v7.1 코드는 이전 v7.0과 해시가 다르므로 이전 실행 체크포인트와 동일 버전 기록으로 합치지 않음. 공식 Test는 개발/튜닝에 사용하지 않고 승인된 추론·감사만 수행.
+
+
+## 2026-12-03 · Windows v7.1 합성 검증 40/40 및 48/48 사용자 재현
+
+**사용자 PC에서 직접 실행한 최종 로그**
+- Windows `IEEE_OneClick_v7_1_WindowsFix_20261203` 메뉴 `9` → `[실행] bench-synthetic` 결과: `positive_solved=40/40`, `negative_safely_abstained=6/6`, `blocked_planner_attempts=6`, `official_data_access=false`, `actual_external_model_calls=0`, seed `620226`.
+- 메뉴 `10` → `[실행] bench-joins` 결과: `positive_solved=48/48`, `negative_safely_abstained=16/16`, `unsafe_negative_answers=0`, `official_data_access=false`, `external_model_calls=0`, seed `7192027`.
+- 직전 동일 Windows v7.1 `check-code` `Offline code preflight: passed · 270 tests · 0 skipped module(s)`. 원래 v7.0 Windows에서 49건의 SQLite/GPKG 파일 잠금 `WinError 32`가 수정본에서는 재현되지 않았음.
+- **정확한 해석:** v7.1 Windows 오프라인 계산·조인·안전 보류 경로 재현 완료. 88개의 성공은 *합성 문제*이며 공식 IEEE Train 9문항 또는 Test 600문항 통과 수가 아니다. Ollama/외부 모델 미사용.
+- 다음 단계는 `data/SourceManifest.csv`, `data/Train.csv` 및 참조 원천 파일, 필요 모델 `models/` 또는 Ollama 등을 개인 PC 별도 복사본에 준비한 후, 메뉴 3 데이터 구조 검사를 거쳐 메뉴 4의 **공식 Train 9문항만** 검증. 공식 Test 메뉴 5는 이전 실행 중복 여부 확인, Train 근거 감사를 마치기 전까지 보류. 원본·기존 Mac 체크포인트 및 비공개 자료 보존.
+- `models/` 없음, Ollama PATH 없음은 새 ZIP 배포물이 모델/공식 데이터를 포함하지 않기 때문. 추가 설치를 합성 검증의 전제조건으로 제시하지 않음.
