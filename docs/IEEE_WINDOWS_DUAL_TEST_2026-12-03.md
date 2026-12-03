@@ -252,3 +252,14 @@
 - **증거 수준 구분:** GENIE.AI 웹 UI 접속 및 사용자 로그인 = 사용자 확인 완료. 문서 업로드, 검색·RAG, 모델 추론, 근거 표시, IEEE Train/Test 공식 성능 = 미검증.
 - 안전 주의: 이메일 검증 Off와 가상 발신주소는 로컬 시험 전용이며 외부 배포 전에 실 SMTP와 검증 설정 필요. Docker 노출 포트(80, 443, ArangoDB 8529)의 로컬 접근 제한 검토 필요.
 - 다음에는 추가 설치 지시보다 사용자가 실제 UI를 둘러본 뒤 필요 기능만 선별하여 IEEE 엔진과 비교.
+
+
+## 2026-12-03 · GENIE.AI 로그인 및 메인 UI 실제 확인
+- 사용자 제공 Windows 브라우저 캡처에서 GENIE.AI 메인 화면 로그인/접속이 실제로 확인됨: 상단 `Online`, 좌측 `Knowledge Areas` 목록 공란, 중앙 채팅 입력창 및 빠른 도움 카드, 우측 Related Documents/FAQ 패널.
+- 8개 Quick Help 카드 `Apply for ID`, `Pay Taxes`, `Start Business`, `Healthcare`, `Education`, `Transport`, `Housing`, `Find Jobs` 모두 `Temporarily unavailable: the knowledge hierarchy could not be loaded, so this button's scope cannot be verified.` 오류. 좌측 Knowledge Areas도 항목 없음. 날씨 위젯 `Unable to retrieve weather data`. `Related Documents` 없음.
+- **확정:** 사용자 인증 및 프런트 메인 화면 렌더링 성공. **미확정:** hierarchy API가 실패했는지, 서비스 카테고리 taxonomy가 단순히 비어 있는지, 문서 색인/RAG 및 모델 호출이 작동하는지. `Online`은 앱 UI의 서버 연결 표시일 뿐 RAG 기능 보증 아님.
+- 공식 설치 가이드 Step 9에서는 프레임워크가 문서 수집 전 빈 상태임을 설명. 새 설치의 taxonomy 작성 경로는 `Admin Dashboard → Knowledge Hierarchy` (Category+Service), 문서 추가 경로는 `Admin Dashboard → Document Management`. https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/install-guide/
+- 최초 시각 탐색에서는 상단 톱니바퀴/관리자 메뉴에서 Knowledge Hierarchy 탭으로 들어가, 목록이 빈 상태인지 API error인지 구분. 관리 화면이 정상이라면 시험용 Category 예: `Urban Planning`, Service 예: `Urban Greenery`를 생성할 수 있으나 프로젝트 실데이터 업로드 및 모델 시작은 미리 수행하지 않음. 오류가 있으면 백엔드 관련 API와 로그를 좁게 진단.
+- core Compose는 웹·DB·인증·관리 앱에 필요한 서비스로, OPEA RAG stack과 gpu-models는 별도 프로필. 현재 GPU/모델 설치 실행·검증 없음. https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/
+- 외부 노출 `0.0.0.0:8529` 및 앱 80/443 보안 제한 필요. 로컬 Keycloak 이메일 인증 비활성은 운영용이 아님.
+- 이 관찰은 GENIE UI 자체의 기능 탐색이고 IEEE v7 공식 101+ answer candidates 목표에 대한 성과가 아님.
