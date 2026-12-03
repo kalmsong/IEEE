@@ -117,3 +117,18 @@
 - 복구 키트 자체는 **Windows PowerShell 5.1 실기기 테스트를 아직 못 했으며** ZIP 구조·파일 무결성만 검사함. Windows에서 실행 실패 시 비밀값을 가린 메시지만 확인.
 - Docker를 자동으로 실행하거나 볼륨을 지우지 않음. 적용 순서: `docker compose stop`(볼륨 보존) → 새 도구 더블클릭 → `docker compose config --quiet` → `docker compose up -d` → `docker compose ps -a`. 기존 DB가 이미 초기화된 운영 환경에서 비밀번호를 바꾸는 데 사용하면 안 되며 이 PC는 새 설치 평가용.
 - **`docker compose down -v`/볼륨 삭제/전체 `.env` 재생성 금지.** SMTP와 외부 모델 API 토큰은 자동 설정 대상이 아니며, 실제 서비스/인증/RAG 성공은 아직 미검증.
+
+
+## 2026-12-03 · DB/Redis/Keycloak 복구 후 Kong 재시작
+
+**사용자가 제출한 로컬 Docker Compose 실행·컨테이너 상태 로그에 기반. 실제 실행을 내가 대신 수행한 것은 아님.**
+
+- `docker compose up -d`에 `[+] up 23/23` 출력 뒤 `dependency failed to start: container genie_ai_source-kong-1 is unhealthy` 오류가 발생. 따라서 전체 서비스 완료가 아니다.
+- 이전 비밀번호 장애 3개는 **실제 복구**: `postgres`, `redis-cache`, `keycloak` 모두 `Up (healthy)`; `postgres-init` 및 `kong-migrations`는 `Exited (0)` (초기화 작업 정상 종료의 가능성이 높음). `frontend`도 `Up (healthy)`.
+- `kong`는 `Restarting (1)`이며 `kong-config`, `nginx`, `backend`는 `Created`. Kong 재시작의 실제 내부 오류는 **아직 미확인**.
+- `arango-vector-db`는 `Up (health: starting)`. 아직 `unhealthy`나 `Exited`가 아니므로 ArangoDB 실패를 단정하지 않음. `keycloak-config`도 `Up (health: starting)`.
+- **다음 비파괴 진단**: `docker logs --tail 80 genie_ai_source-kong-1`, `docker logs --tail 50 genie_ai_source-arango-vector-db-1`, `docker inspect --format '{{.State.Health.Status}}' genie_ai_source-arango-vector-db-1`. 민감한 토큰·키·비밀번호 포함 여부 확인 후 공유.
+- `docker compose up -d` 반복, `down -v`, 캐시·DB 볼륨 초기화, `.env` 재생성 금지. 동일 비밀번호를 추측하여 덮어쓰지 말 것.
+- 공식 [단일 호스트 Compose](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/)에 따르면 `kong-migrations` 종료 후 Kong 본체가 healthy 되어야 `kong-config`가 라우트를 설정한다. 로그 원인 진단 후 필요한 서비스만 재생성/재시작.
+- 추가 보안 점검: `arango-vector-db`가 `0.0.0.0:8529`로 호스트 전 인터페이스에 노출된 로그가 있음. 로컬 실험은 방화벽·포트 바인딩을 검토하고 외부 네트워크 접근을 허용하지 말 것.
+- v7 공식 Train/Test 점수 및 GENIE.AI RAG 동작은 여전히 미검증.
