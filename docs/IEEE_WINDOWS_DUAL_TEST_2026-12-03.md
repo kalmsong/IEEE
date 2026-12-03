@@ -238,3 +238,10 @@
 - 운영 환경에서 이메일 검증 Off는 권장하지 않으며 실제 SMTP·발신자 검증 복구 후 재활성화할 것. 기존 비밀번호/DB 볼륨/Compose 설정 유지; SMTP를 위해 외부 이메일·Gmail 연결 요구하지 않음.
 - 웹이 렌더링된 것은 사용자 화면으로 확인됐으나 **로그인 성공, GENIE.AI RAG 파이프라인, IEEE Train/Test 성능은 아직 미검증**.
 - [Keycloak Admin Guide](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/keycloak-admin-guide/).
+
+## 2026-12-03 · 사용자 관리자 로그인 실패 보고 — 계정 영역 및 비밀번호 저장 상태 확인
+- 로컬 HTTPS 웹 페이지와 이메일 발송 실패 화면 확인 이후 사용자가 **'관리자 계정 로그인이 안 된다'**고 보고. 어느 로그인 화면인지/오류 메시지/입력한 사용자명은 아직 알 수 없음. 로그인 실패 자체 외 원인은 미확정.
+- 공식 [GENIE.AI Docker Swarm Setup](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-swarm-setup/), [Compose Setup](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/): `https://localhost/auth/admin/`에서 master realm **admin** / `KEYCLOAK_ADMIN_PASSWORD`, `https://localhost/`의 GENIE 앱 로그인은 genie realm **genie-admin** / `GENIE_ADMIN_PASSWORD`. 두 계정과 비밀번호는 별개.
+- 사용자가 `.env`를 여러 번 수정한 이력(필수 암호, EMAIL_FROM, 모바일 클라이언트 ID)이 있으므로, 서버 최초 부트스트랩 이후 비밀번호가 변경된 경우 **파일의 현재 값 ≠ 기존 저장 비밀번호**일 수 있음. 다만 구체적 불일치는 아직 입증되지 않음.
+- 최소 비파괴 진단: 브라우저 시크릿 모드에서 정확한 관리자 URL + username `admin` + 로컬 `.env`의 `KEYCLOAK_ADMIN_PASSWORD`로 시도. 앱 관리자 계정과 혼동하지 않기. 사용자에게 비밀번호/토큰 공유 요구하지 않음. 실패한다면 대상 페이지와 오류문구(credential 값 제외)를 확인 후 서버 저장 credential 복구 접근. `down -v`, DB/realm 삭제 금지.
+- 웹 로그인 성공 및 IEEE Train/Test 검증은 아직 미확인.
