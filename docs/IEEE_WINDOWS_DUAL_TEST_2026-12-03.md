@@ -154,3 +154,15 @@
 - 웹 접속 포트는 `docker compose ps`의 실제 Nginx `Ports` 바인딩을 보고 안내. 원본 데이터/비밀값/볼륨은 건드리지 않음.
 - 보안 유의: 기존 ArangoDB 8529 외부 인터페이스 노출 확인. 실제 서비스 준비 중 Windows 방화벽 및 localhost 전용 바인딩 검토.
 - IEEE v7 공식 Train/Test 지표와 GENIE.AI Docker 구동은 별개의 성과.
+
+
+## 2026-12-03 · Windows GENIE.AI 핵심 DB/Gateway 정상화 후 Keycloak 설정 서비스 미통과
+
+- 사용자 로그에서 `docker inspect` 결과: `genie_ai_source-kong-1` = **healthy**, `genie_ai_source-arango-vector-db-1` = **healthy**. 이전 Kong 문자열 타입 장애의 해결이 최종 health 결과로도 확인됨.
+- `docker compose up -d`의 컨테이너 상태: `redis-cache`, `frontend`, `arango-vector-db`, `keycloak`, `postgres` = **healthy**; `kong` = **Running**; `postgres-init` Started, `db-migrations` Exited (종료 코드 미표시), `keycloak-config` **Error**.
+- 마지막 **확정된 장애**: `dependency failed to start: container genie_ai_source-keycloak-config-1 is unhealthy`. 따라서 `kong-config`, `nginx`, `document-repository`, `backend` 의존 서비스가 시작하지 못했고 웹 UI/인증/RAG가 사용 가능하다고 선언할 수 없음.
+- 첫 시작 시 발생할 수 있는 Keycloak realm import 오류, 인증·환경변수 불일치, 초기화 시간 초과 중 실제 원인 미확정. 오류 내용은 **`keycloak-config` 컨테이너 로그를 먼저 조회해야만 판정 가능**.
+- 다음 비파괴 진단: `docker logs --tail 100 genie_ai_source-keycloak-config-1` 및 `docker inspect --format '{{json .State.Health}}' genie_ai_source-keycloak-config-1`. 로그에서 비밀번호, 토큰, 개인 계정 정보 등은 지운 뒤 공유. `docker logs --tail 40 genie_ai_source-keycloak-1`은 보충 단서.
+- **금지:** `docker compose down -v`, Postgres/Keycloak 볼륨 삭제, `.env` 재생성, 추측만으로 관리자 비밀번호 변경, 독립적 문제로 전체 재설치. 공식 가이드의 일반 오류 복구 제안도 현재 원인 검증과 백업 없이 적용 금지.
+- 참조 [GENIE.AI Docker Compose Setup](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/), [Keycloak Admin Guide](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/keycloak-admin-guide/).
+- 이 결과는 GENIE.AI 설치 검증이며 IEEE 공식 Train 9 / Test 600의 정확도·답변 재현 성과와 무관.
