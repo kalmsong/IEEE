@@ -428,3 +428,12 @@
 - 동봉 `reference/baseline.json`의 예상 모델 메타데이터는 `model='qwen3:1.7b'`, `digest='8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7'`, `ollama='0.40.18'` (참조 버전 로그, 실제로는 서버 버전 동등성 강제하지 않음). 동일 이름의 Ollama 모델이 최신 풀로 바뀌면 해시 불일치 가능; **임의 `ollama pull qwen3:1.7b`만으로 Train 실행 보장할 수 없음**.
 - 우선 **Windows용 공식 Ollama 설치** https://ollama.com/download/windows ; 새 PowerShell에서 `ollama --version`, `ollama list` 출력 확인. 기본 Windows Ollama 서버는 `127.0.0.1:11434`, v7.1은 별도 11439를 사용하므로 분리 가능. 모델은 정확한 digest/실제 `models/` 사본 검증 후 준비.
 - 다음 단계: 공식 데이터의 *별도 복사본* (`data/SourceManifest.csv`, `data/Train.csv`, `data/sources/*`)과 모델의 인증된 로컬 사본, `reference/baseline.json` 해시를 교차검증; 메뉴 **3 → 4**만 실행. 메뉴 5 Test 600은 중복 실행 여부/Train 감사 완료 전 금지. 현재 Windows 모델 성능 아직 미측정.
+
+
+## 2026-12-03 · Ollama Windows 설치 성공 0.40.19 모델 0개
+- 사용자 Windows PowerShell의 **실제 실행 결과**: `irm https://ollama.com/install.ps1 | iex` → Ollama Windows installer `Install complete`; `ollama --version` → `ollama version is 0.40.19`; `ollama list` → 목록 헤더만 존재, **아직 설치된 모델 0개**. 실행 경로 `IEEE_OneClick_v7_1_WindowsFix_20261203` 유지.
+- 배포 ZIP의 `run.py`·`reference/baseline.json` 재확인: 기대 모델 `qwen3:1.7b`, 정확한 digest `8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7`, 참조 Ollama 버전 `0.40.18`, 로컬 분리 포트 `127.0.0.1:11439`, 실제 `models/` 경로는 실행 ZIP 루트. 검사 코드는 Ollama 버전 출력만 하고 **버전 동등성은 강제하지 않음**; 모델 digest 동등성은 강제.
+- 공식 [Ollama qwen3:1.7b](https://ollama.com/library/qwen3:1.7b) 현재 모델 정보: digest 접두사 `8f68893c685c`, 모델 약 1.4 GB. 이는 기준 digest와 **앞 12자리 일치**, 전체 digest 동등성은 다운로드 후 REST `/api/tags`에서 확인해야 함.
+- 다음: `ollama pull qwen3:1.7b` → `ollama list` 확인 → PowerShell에서 `reference/baseline.json` 기대 digest와 현재 Ollama `/api/tags` 전체 digest 비교. 일치 시 PC 기본 모델 저장소 `$env:USERPROFILE\.ollama\models`에서 v7.1의 `models/` 별도 복사본 생성(원본 변경 금지). 데이터 `SourceManifest.csv`, `Train.csv`, 관련 161 원천 파일도 별도 복사로 준비. 메뉴 3 원본 검증 이후 메뉴 4 Train만 실행, Test 600 실행 보류.
+- 설치된 버전 0.40.19가 기준 0.40.18과 다른 점은 재현성 메타데이터에 남길 것. 검증 전에 다운그레이드하거나 기존 모델 해시/기준 json를 수정하지 말 것.
+- 지금까지 Ollama 구동 모델이 없으며 공식 Train/Test 실행 또는 정확도 검증은 아직 없음.
