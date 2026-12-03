@@ -143,3 +143,14 @@
 - **예정 최소 수정:** 원본 `docker-compose.yaml`·비밀값 파일 `.env`·볼륨을 건드리지 않고, 기존 `docker-compose.override.yaml`이 없는지 확인한 뒤 *Kong 서비스에만* 위 세 환경변수를 문자열로 덮어쓰기. Docker Compose의 병합 결과에서 이 세 항목만 선택 출력하여 비밀값 노출 방지. 이미 존재하는 override는 덮어쓰지 않고 검토.
 - 변경 적용 시 `docker compose up -d --no-deps --force-recreate kong`, `docker inspect --format '{{.State.Health.Status}}' genie_ai_source-kong-1`, `docker logs --tail 40 genie_ai_source-kong-1`; 실제 실행 성공 여부는 다음 사용자 결과를 기다려 확인.
 - 전체 서비스 재기동·RAG 검증은 Kong 정상화 및 ArangoDB health 확인 후. 이번 로그만으로 실제 웹·RAG 정상 작동을 주장하지 않는다.
+
+
+## 2026-12-03 · Kong 단독 재생성 후 부팅 정상화 확인
+- 사용자가 공식 GENIE.AI 소스 루트에 **`docker-compose.override.yaml`**을 추가해 Kong에만 세 개의 환경변수를 문자열로 지정함: `KONG_NGINX_HTTP_PROXY_BUFFER_SIZE="1m"`, `KONG_NGINX_HTTP_PROXY_BUFFERS="8 1m"`, `KONG_NGINX_HTTP_PROXY_MAX_TEMP_FILE_SIZE="0"`. `docker compose config --format json`에서 세 값 확인됨.
+- `docker compose up -d --no-deps --force-recreate kong` → `[+] up 1/1`, `Container genie_ai_source-kong-1 Started` 확인. `docker ps`에서는 실행 2초 후 **Up (health: starting)**.
+- 같은 시점 `docker logs --tail 30 genie_ai_source-kong-1`: `services` core cache preload 완료, worker #0~#13 ready / event broker 연결. 기존 `nginx_http_proxy_* is not a string: 'true'` 오류가 **새 로그에는 보이지 않음**.
+- **아직 미검증:** Kong 최종 `healthy` 판정, ArangoDB 최종 `healthy`, `kong-config`, `backend`, `nginx` 기동, 웹 UI/인증/RAG. 실행 후 2초 출력만으로 완전 복구 주장 금지.
+- 다음은 비파괴로 `docker inspect --format '{{.State.Health.Status}}' genie_ai_source-kong-1` 및 ArangoDB, `docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"` 확인. **두 선행 서비스 healthy 이후**, 이미 실행 중인 `docker compose up -d`가 없을 때만 프로젝트 루트에서 `docker compose up -d`. 서비스 의존 실패 시 로그를 먼저 수집.
+- 웹 접속 포트는 `docker compose ps`의 실제 Nginx `Ports` 바인딩을 보고 안내. 원본 데이터/비밀값/볼륨은 건드리지 않음.
+- 보안 유의: 기존 ArangoDB 8529 외부 인터페이스 노출 확인. 실제 서비스 준비 중 Windows 방화벽 및 localhost 전용 바인딩 검토.
+- IEEE v7 공식 Train/Test 지표와 GENIE.AI Docker 구동은 별개의 성과.
