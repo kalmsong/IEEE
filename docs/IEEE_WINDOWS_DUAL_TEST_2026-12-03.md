@@ -338,3 +338,13 @@
 - 이는 Docker Compose 환경변수 치환 규칙으로 런타임 값을 전달하는 방식이며 `.env`를 영구 수정하지 않음. 새로운 PowerShell에서 `docker compose` 재생성하면 다시 1이 적용될 수 있음. 원래 `NODE_TLS_REJECT_UNAUTHORIZED=1` 안전 기본값으로 돌아가는 점과, 실험 종료 후 신뢰 CA 설치가 필요하다는 사실을 사용자에게 명시.
 - 공식 source [self-signed local-dev doc](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/local-dev-self-signed/) `backend`/ `document-repository`는 `NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED:-1}`로 Compose 설정 주입. **0 사용 시 인증서 검증 전부 비활성화 → 로컬·임시만 가능**, LAN/운영 불가. 현재 0.0.0.0:80/443/8529 바인딩도 별도 위험.
 - 아직 이번 우회 재생성 실행 및 HTTP 200 관찰은 없으므로 성공으로 기록 금지.
+
+
+## 2026-12-03 · 임시 TLS 설정 적용 뒤 사용자 성공 확인
+- 사용자가 이전 `1,1`(Compose와 Backend 모두 `NODE_TLS_REJECT_UNAUTHORIZED=1`) 진단 뒤 PowerShell 세션에서 `$env:NODE_TLS_REJECT_UNAUTHORIZED='0'`을 명시하고 Backend/Document Repository를 재생성하는 절차를 안내받은 후 **"이제 된다"**고 확인.
+- 임시 로컬 검증 우회가 사용자의 작업에 효과가 있었다는 **사용자 성공 보고**. 다만 최신 `docker exec` 값, OIDC HTTP 200, `/api/me` 상태, 카테고리 생성 성공 로그는 별도로 받지 않았으므로 **독립 재현·정량 검증까지 완료했다고 기록하지 않음**.
+- 확정된 이전 원인: Backend 컨테이너 내부 Node.js OIDC 요청에서 `DEPTH_ZERO_SELF_SIGNED_CERT` 재현. Keycloak/Backend 자체 기동 여부만으로 API 정상화 판정하지 않음.
+- 다음 작업은 GENIE.AI UI 기능 평가: Knowledge Hierarchy의 Category/Service 저장, Document Management 업로드/색인, AI 질의/출처를 단계별 검증. 추가 설치·모델 다운로드는 평가 목적이 명확해질 때만.
+- **높은 우선순위 보안 과제:** `NODE_TLS_REJECT_UNAUTHORIZED=0` 인증서 검증 우회는 로컬 테스트 한정. 운영/네트워크 접근 전 `NODE_EXTRA_CA_CERTS`와 적절한 CA 체인으로 전환하고 `1` 복구, ArangoDB `8529`, Nginx `80/443`의 `0.0.0.0` 포트 외부 노출 제한. 로컬 SMTP 검증 비활성·시험용 메일 주소도 운영에 사용 금지.
+- PowerShell 세션 환경변수 오버라이드는 영구 구성이 아니며 향후 Compose 재생성 시 `1`로 돌아갈 수 있음.
+- 공식 IEEE Test 600 답변 재현 후보 성능과 직접 관련 없음.
