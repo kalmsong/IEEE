@@ -370,3 +370,28 @@
 - **우선순위 2:** Train과 새 합성 데이터로만 Question+Context 요구사항을 대상·기간·단위·집계·비교 조건으로 분해하고 원본 시트/셀·표/필드 의미까지 연결하는 범용 엔진 개선. 임시 예외 패턴만 늘리지 않음.
 - **우선순위 3:** 동일 코드 버전의 Test 600은 읽기 전용 추론/근거 감사만 하고, 질문/원본을 튜닝에 이용하지 않음. 101+ 재현 후보를 목표로, 근거 불충분 항목은 보류. 검증 전 공개 배포/제출 금지.
 - **환경/보안 메모:** GENIE Node TLS 검증 0은 안전한 운영값이 아님. PC에서 서비스 사용하지 않을 경우 **`docker compose stop`으로 종료** 가능(볼륨·데이터 삭제 없음). GENIE 재개 시 CA 신뢰 설정과 원래 1 복구 및 외부 포트 바인딩 차단 필요. `docker compose down -v` 등 파괴적 정리 금지.
+
+
+## 2026-12-03 · Windows v7 check-code 49건 WinError32 수정 패키지
+
+**실제 사용자 제공 Windows Python 3.12 로그**
+- `IEEE_OneClick_v7_20261202` Windows `START_WINDOWS.cmd` 실행 시 Python 3.12 전용 `.venv` 생성 및 `requirements.txt` 의존 패키지 설치 성공.
+- 메뉴 `2 check-code`에서 `270 tests`, `FAILED (errors=49)`. 오류 기록은 주로 `PermissionError: [WinError 32]` 임시 파일 `snapshot.gpkg`, `later.sqlite3`를 `tempfile.TemporaryDirectory.cleanup()`에서 삭제할 때 발생. 이는 **실제 공식 문제풀이 실패 또는 Ollama 문제로 해석하지 않음**.
+- `data/SourceManifest.csv`, `Train.csv`, `Test.csv` 및 `models/` 없음, Ollama PATH 없음은 **공식 Train/Test를 실행할 입력·모델 미준비**로 정상 감지. 메뉴 2/9/10 오프라인 합성 검사를 막는 이유 아님.
+- 원인 코드 직접 조사: `with sqlite3.connect(...) as db:`가 트랜잭션 commit/rollback만 수행하고 연결을 닫지 않으므로 **Windows 파일 삭제에서 락 유지**. `test_structured_sources.py`는 임시 디렉터리 안에 만든 `later.sqlite3`의 `close`를 테스트 종료 시 `addCleanup`으로 예약해서 `TemporaryDirectory.__exit__`보다 늦게 닫는 순서도 문제.
+
+**수정 산출물** (모델/공식 데이터/정답 포함하지 않음)
+- 원본 ZIP은 Library에 보존된 `IEEE_OneClick_v7_20261202.zip`, SHA-256 `8300333a9d1ab6f5354e09718e1e14ab6ce63fc5c6d2bbb384f1e218380b5100`.
+- 기존 계산 경로/근거·요구 분석 수정 없이, **14개 Python 파일**의 SQLite 연결을 `closing(sqlite3.connect(...)) as db, db:`로 명시 종료. 트랜잭션의 기존 commit/rollback 동작 유지. 임시 `later.sqlite3`는 해당 `TemporaryDirectory` 범위 안에서 연결 종료.
+- 전체 새 패키지: `IEEE_OneClick_v7_1_WindowsFix_20261203.zip`, SHA-256 `d0e4e0d56a19bbfe20d33979701d700e7e9c353a4e98506099bfa195dcbcee13`; **161개 정적 파일**, manifest 검사 160개 verified.
+- 기존 Windows `.venv` 재사용을 위한 패치: `IEEE_v7_Windows_FileLock_Patch_20261203.zip`, SHA-256 `4fa68f28d6df30b4a3ee2af02d5ca01b44e9cc82838dda38f38cd6eee23e1dee`. 기존 프로젝트 루트에 덮어쓰기/병합 적용, 원본 data/models/results/.venv 제외.
+- 패키지 각각에 `WINDOWS_FIX_README.md`를 포함했고 manifest 해시 재계산. 기존 ZIP은 보존. 이번 대화의 sandbox 다운로드로 제공하며 GitHub에 비공개 배포 소스 또는 공식 자료를 게시하지 않음.
+
+**동일 코드의 새 폴더 독립 Linux 재검증**
+- 환경 Python 3.13.5 (Windows/Python 3.12에서의 실행은 *미검증*, 별도 보고 필요).
+- 새 전체 ZIP 추출 뒤 `run.py check-code` **270/270 passed, errors 0, skipped modules 0**.
+- `run.py bench-synthetic` **40/40**, 안전 보류 **6/6**, 모델 호출 0.
+- `run.py bench-joins` **48/48**, 안전 보류 **16/16**, 모델 호출 0.
+- manifest `verified / 160 checked`. 원본 Train/Test 데이터 입력·모델 호출/점수 평가 없음.
+- 다음: 사용자는 기존 v7 폴더 복사 백업 후 **패치 ZIP만 해당 폴더에 병합**, `START_WINDOWS.cmd` 메뉴 **2 → 9 → 10**, `WinError 32` 재발 여부와 `results/code_checks.json` 확인. 테스트 통과 전 공식 Train 9/Test 600 실행 금지. 테스트 중 실제 공식 데이터·모델 부재는 별도 단계.
+- 변경으로 엔진 해시가 달라져, 이전 공식 실행 체크포인트를 수정 코드와 동일 실행 결과로 혼합/재사용 금지.
