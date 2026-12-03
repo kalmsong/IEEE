@@ -132,3 +132,14 @@
 - 공식 [단일 호스트 Compose](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/)에 따르면 `kong-migrations` 종료 후 Kong 본체가 healthy 되어야 `kong-config`가 라우트를 설정한다. 로그 원인 진단 후 필요한 서비스만 재생성/재시작.
 - 추가 보안 점검: `arango-vector-db`가 `0.0.0.0:8529`로 호스트 전 인터페이스에 노출된 로그가 있음. 로컬 실험은 방화벽·포트 바인딩을 검토하고 외부 네트워크 접근을 허용하지 말 것.
 - v7 공식 Train/Test 점수 및 GENIE.AI RAG 동작은 여전히 미검증.
+
+
+## 2026-12-03 · Kong 재시작의 실제 원인 확인: Nginx 버퍼 설정이 boolean `true`
+
+**근거:** 사용자가 제출한 Kong `docker logs --tail 80`와 ArangoDB 로그.
+- Kong `init_by_lua error ... nginx_http_proxy_buffers is not a string: 'true'`, `nginx_http_proxy_max_temp_file_size is not a string: 'true'`, `nginx_http_proxy_buffer_size is not a string: 'true'`; Kong 3.9.3 반복 `Restarting (1)`을 설명하는 **잘못된 문자열/값 형식**으로 판정. 실제 값이 `.env` 또는 Compose 어디에서 공급되는지는 추적 전. 로그의 일반 `user directive` 경고는 근본 원인 아님.
+- ArangoDB: `Initializing root user`, `server will now shut down due to upgrade, database initialization or admin restoration`, `Initializing database`은 초기 부팅 시퀀스를 보여줌. 이 짧은 로그만으로 실패를 단정하지 않고 별도로 `docker inspect --format '{{.State.Health.Status}}' genie_ai_source-arango-vector-db-1` 확인.
+- 공식 문서: [Kong Nginx directives](https://developer.konghq.com/gateway/nginx-directives/); [GENIE.AI 버퍼 설정](https://genie-ai-7e342b.opensource.unicc.org/docs/operate/okf-large-repositories/)에서는 `KONG_NGINX_HTTP_PROXY_BUFFER_SIZE=1m`, `KONG_NGINX_HTTP_PROXY_BUFFERS=8 1m`, `KONG_NGINX_HTTP_PROXY_MAX_TEMP_FILE_SIZE=0` 같은 **문자열 형식 값**을 안내.
+- **예정 최소 수정:** 원본 `docker-compose.yaml`·비밀값 파일 `.env`·볼륨을 건드리지 않고, 기존 `docker-compose.override.yaml`이 없는지 확인한 뒤 *Kong 서비스에만* 위 세 환경변수를 문자열로 덮어쓰기. Docker Compose의 병합 결과에서 이 세 항목만 선택 출력하여 비밀값 노출 방지. 이미 존재하는 override는 덮어쓰지 않고 검토.
+- 변경 적용 시 `docker compose up -d --no-deps --force-recreate kong`, `docker inspect --format '{{.State.Health.Status}}' genie_ai_source-kong-1`, `docker logs --tail 40 genie_ai_source-kong-1`; 실제 실행 성공 여부는 다음 사용자 결과를 기다려 확인.
+- 전체 서비스 재기동·RAG 검증은 Kong 정상화 및 ArangoDB health 확인 후. 이번 로그만으로 실제 웹·RAG 정상 작동을 주장하지 않는다.
