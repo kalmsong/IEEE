@@ -85,3 +85,19 @@
 - 다음 점검: 기존 명령 완료/최종 오류 확인 → 별도 PowerShell에서 `docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"`, `docker system df`, `Get-PSDrive C` 확인. 오류가 있으면 이미지 pull/port/health별로 분리 진단. 별도 `--profile gpu-models` 실행 금지.
 - 이전에 자동 생성기가 `Existing .env`를 보고 중단했으므로 **비밀번호 초기값/강도 확인은 별도 미해결**. 공개 접근 차단 및 비밀파일 비공개 원칙 유지.
 - 공식 Train·Test 코드 성능과 GENIE.AI Docker 이미지 다운로드는 독립된 성과.
+
+
+## 2026-12-03 · GENIE.AI Windows 실제 `docker compose up -d` 실패 원인 분리 필요
+
+**근거:** 사용자 Docker/PowerShell 로그. 첨부된 출력 중 민감한 환경값은 기록하지 않음.
+
+- `dependency failed to start: container genie_ai_source-postgres-1 is unhealthy` 오류가 발생함.
+- `docker ps -a`: `postgres` **Exited (1)**, `redis-cache` **Exited (1)**, `keycloak` **Exited (2)**, `postgres-init` **Up**. `frontend`와 `clamav`는 **Up (healthy)**. `backend`, `nginx`, `kong`, `db-migrations` 등은 **Created** 상태로 아직 기동하지 않음. `docker compose ps`는 종료 컨테이너를 기본적으로 모두 보여주지 않을 수 있음.
+- 이미지 17개 총 **7.617GB**, 컨테이너 23개 중 활성 3개로 보고됨. 디스크의 **현재 여유 공간은 아직 미확인**. `Get-PSDrive Cdocker compose ps`는 PowerShell 두 명령을 한 줄로 붙인 문법 실수이며 시스템 오류 아님.
+- Swarm 경고는 Compose 구성 파싱 과정에서 발생하는 별도 경고로, PostgreSQL 종료 사유를 증명하지 않음.
+- **원인 미확정:** DB 초기화/권한/유효하지 않은 필수 환경변수, 캐시 비밀번호 누락, Docker 디스크·메모리 등 가능성. 로그 없이는 하나로 단정 금지. 기존 `.env`가 실제 시크릿으로 채워졌는지도 미검증.
+- 다음 비파괴 진단(기존 GENIE_AI_SOURCE 루트에서 또는 컨테이너명으로): 
+  `docker logs --tail 80 genie_ai_source-postgres-1`, `docker logs --tail 80 genie_ai_source-postgres-init-1`, `docker logs --tail 80 genie_ai_source-redis-cache-1`, `docker logs --tail 80 genie_ai_source-keycloak-1`, `Get-PSDrive -Name C`.
+- **절대 우선 실행하지 말 것:** `docker compose down -v`/볼륨 삭제, `docker system prune --volumes`, `.env` 삭제·재생성, 반복 `docker compose up -d`, `--profile opea`/GPU 서비스 실행.
+- 에러 로그에는 비밀번호·토큰·개인 식별정보가 포함될 수 있어 공유 전 가리도록 안내. 진단 이후 상태에 따라 가장 좁은 범위만 고쳐 다시 시작.
+- 근거: [공식 Compose 문제 해결 문서](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/), [공식 개발자 빠른 시작](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-developer/).
