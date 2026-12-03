@@ -205,3 +205,14 @@
 - 사용자 최신 `docker logs --tail 70 genie_ai_source-keycloak-config-1`는 `Attempt 1/10: Running Keycloak realm configuration...`, `Starting KeycloakConfigApplication v6.5.0`, `No active profile set`까지만 포함. **아직 Import 결과, 성공·실패, health 결과 없음**.
 - 이 로그만으로 이전 `genie-mobile-<institution>` invalid_input 해결 여부를 주장하지 않음. 새 구성 반영 후 인증 초기화가 시작된 것이 확인된 전부.
 - 비파괴 후속 검사: `docker ps -a --filter "name=genie_ai_source-keycloak-config-1" --format "table {{.Names}}\t{{.Status}}"`, `docker logs --tail 100 genie_ai_source-keycloak-config-1`. 새 로그의 최초 ERROR 또는 성공 종료를 기준으로 판단하며 `.env`/DB/Compose 수정이나 `docker compose up -d` 중복 호출은 보류.
+
+
+## 2026-12-03 · Keycloak realm 구성 성공 및 healthy 확인
+**근거:** 사용자 PowerShell 출력의 `docker ps -a --filter "name=genie_ai_source-keycloak-config-1"` 및 `docker logs --tail 100 genie_ai_source-keycloak-config-1`.
+- `genie_ai_source-keycloak-config-1`: **Up 2 minutes (healthy)**.
+- 최근 로그: `Importing file 'file:/config/genie-realm.yaml'`, `Server info available. Using version: 26.8.2`, `keycloak-config-cli ran in 00:04.281`, `User profile unmanagedAttributePolicy=ADMIN_EDIT applied + verified`, `Granted okf wildcard scope ...`, 마지막에 **`Keycloak realm configured successfully. Keeping container alive for healthcheck...`**.
+- 따라서 이전의 SMTP `Invalid sender address 'null'` 및 모바일 client `genie-mobile-<institution>` invalid_input으로 중단되던 인증 초기화 단계 **실제 통과**. 이것은 사용자 제공 로그로 검증된 성과이며 전체 웹/AI 작동을 의미하지는 않음. 사용자·계정 UUID는 기록하지 않음.
+- 현재까지 PostgreSQL·Redis·ArangoDB·Kong·Keycloak·Keycloak-config에서 건강 확인 이력 있음. 단, 시간 경과에 따른 현재 상태는 다시 확인 필요.
+- **다음 단계:** 현재 소스 폴더에서 `docker compose up -d`를 한 번 수행(동일 작업 실행 중 중복 금지), 종료 결과 확인 후 `docker compose ps -a` 또는 `docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"`로 `backend`, `document-repository`, `nginx`, `kong-config`, `db-migrations` 상태 확인. `nginx` 호스트 바인딩 포트에 따라 로컬 HTTPS 접속을 점검하되 **UI 실접속은 미검증**.
+- 유지할 조건: `.env` 비공개, 로컬 테스트 SMTP 가상 주소/이메일 인증 비활성은 배포 금지, `docker compose down -v`·볼륨 삭제 금지, 불필요한 대형 모델 프로필 가동 금지. ArangoDB `0.0.0.0:8529` 노출을 추후 localhost로 축소.
+- IEEE 공식 Train 9 / Test 600 성능과 무관.
