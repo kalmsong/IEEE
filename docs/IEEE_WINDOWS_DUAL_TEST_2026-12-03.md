@@ -280,3 +280,12 @@
 - 저부담 다음 검증: **Knowledge Hierarchy**, **Document Management** 각각 열어 UI/읽기 동작 확인 (데이터 생성·업로드는 보류). 두 탭 모두 오류라면 브라우저 DevTools Network에서 `/api/admin/system-health`의 HTTP status와 response만 확인해 원인 분리. 민감한 쿠키/Auth 헤더 및 전체 HAR 파일을 공유하지 않음. `Run Diagnostics` 등 상태 변화를 유발할 수 있는 작업은 지금 수행하지 않음.
 - 하위 지식 분류/근거검색을 검증하기 전 OPEA/GPU profile을 추가 실행하지 않음; 일반 설치 core 건강과 검색 AI 작동은 다름. 이전 IEEE Train/Test 101+ 목표와 독립된 사용자 인터페이스 체험 결과.
 - refs: https://genie-ai-7e342b.opensource.unicc.org/docs/frontend/admin-dashboard/ ; https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/
+
+
+## 2026-12-03 · Knowledge Hierarchy 카테고리 저장 실패
+- 사용자 제공 GENIE.AI `/admin` Knowledge Hierarchy 스크린샷: 상단 `Failed to save hierarchy item.` 붉은 오류 배너. `No categories found`, 우측 Add New Category / Create New Category 폼에는 `Name (English)=test`가 입력돼 있고 Translations for Display 선택/내용은 비어 있음. **저장 미완료**.
+- 이전 System Health 또한 API 조회 실패. 원인 확정 금지: 저장 POST 응답 HTTP 상태(400/401/403/404/500)가 아직 없음. `test` 영문명 자체는 비어 있지 않음. 번역 필드의 필수 여부는 구현 확인 필요.
+- 실제 [AdminDashboard](https://genie-ai-7e342b.opensource.unicc.org/docs/frontend/admin-dashboard/) 경로와 [frontend customization](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/dashboard-customization/)에 따르면 `/admin` 클라이언트 라우트는 인증만으로 표시 가능하므로 **화면 노출은 쓰기 권한의 증명이 아님**. 이전 Settings 스크린샷에는 `Standard Account` 표시가 있었으나, 지금 로그인된 계정이 같은 계정인지 불명. [API 계약](https://genie-ai-7e342b.opensource.unicc.org/docs/reference/api-contracts/)에서 카테고리 POST `/api/service-categories/`는 인증 필요. 관리자 Role 문제는 가설 중 하나임.
+- 다음 최소 진단: 현재 Standard Account이면 프로비저닝된 `genie-admin` 계정으로 로그인하여 재시도. 이미 관리자 계정이거나 재실패 시 브라우저 **F12 → Network → Fetch/XHR** 에서 `POST /api/service-categories/`의 HTTP **Status**와 응답 JSON의 `message/error`만 확인. Authorization 헤더, Cookie, JWT, 전체 HAR, `.env`는 절대 공유하지 않음.
+- 이후: 400은 입력 페이로드 검증, 401/403은 인증/권한, 404는 Kong route, 500은 backend/ArangoDB 데이터 관련 로그로 좁혀 조치. DB 볼륨 초기화·`docker compose up -d` 반복·RAG 모델 대규모 추가 실행하지 않음.
+- 현재까지 메인 앱 로그인/관리자 UI 렌더링은 확인했으나 **Knowledge Hierarchy CRUD, 지식 검색, AI 답변은 실패 또는 미검증**. IEEE Test 600 성과와 독립.
