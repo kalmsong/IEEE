@@ -289,3 +289,14 @@
 - 다음 최소 진단: 현재 Standard Account이면 프로비저닝된 `genie-admin` 계정으로 로그인하여 재시도. 이미 관리자 계정이거나 재실패 시 브라우저 **F12 → Network → Fetch/XHR** 에서 `POST /api/service-categories/`의 HTTP **Status**와 응답 JSON의 `message/error`만 확인. Authorization 헤더, Cookie, JWT, 전체 HAR, `.env`는 절대 공유하지 않음.
 - 이후: 400은 입력 페이로드 검증, 401/403은 인증/권한, 404는 Kong route, 500은 backend/ArangoDB 데이터 관련 로그로 좁혀 조치. DB 볼륨 초기화·`docker compose up -d` 반복·RAG 모델 대규모 추가 실행하지 않음.
 - 현재까지 메인 앱 로그인/관리자 UI 렌더링은 확인했으나 **Knowledge Hierarchy CRUD, 지식 검색, AI 답변은 실패 또는 미검증**. IEEE Test 600 성과와 독립.
+
+
+## 2026-12-03 · 모든 관리자/사용자 API가 HTTP 503, AUTH 서비스 연동 확인 필요
+- 사용자 제공 브라우저 DevTools XHR/Console: `/api/me`, `/api/chat/folders`, `/api/admin/system-health`, `/api/service-categories/categories/detailed?locale=en`, `POST /api/service-categories` 등이 모두 **HTTP 503 Service Unavailable**. 응답 처리 로그에서 `Authentication service unavailable` 텍스트가 나옴.
+- 이는 카테고리 필드값 검증(400)이나 일반 권한 부족(403)이 아니라 **공통 인증 인프라/백엔드 OIDC 검증 실패 가능성을 강하게 지지**. frontend UI, nginx, backend 컨테이너 healthy는 이 통신 경로의 정상 동작을 보장하지 않음.
+- 공식 [Auth Error Display 이슈](https://opensource.unicc.org/un/itu/genie-ai/-/issues/567)는 Keycloak 미연결/OIDC lazy discovery 실패를 503 및 `Authentication service unavailable`로 표현한다고 설명. [Architecture](https://genie-ai-7e342b.opensource.unicc.org/docs/architecture/architecture/)는 백엔드가 JWT/JWKS를 검증한다고 명시.
+- 공식 [Local development with self-signed certificates](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/local-dev-self-signed/)에는 Docker 로컬 자체 서명 Nginx 인증서에 대해 Node.js Backend와 Document Repository가 `unable to verify the first certificate`를 발생시키는 경우가 기술돼 있음. `NODE_TLS_REJECT_UNAUTHORIZED`의 기본값은 `1`이며 Docker Compose가 Backend 및 Document Repository에 전달. **이번 로그는 아직 직접 수집하지 않았으므로 인증서가 원인이라는 것은 고확률 가설이지 확정이 아님**.
+- **비파괴 확인:** `docker logs --since 10m genie_ai_source-backend-1 2>&1 | Select-String -Pattern 'certificate|TLS|JWKS|openid|discovery|Keycloak|fetch failed|ENOTFOUND|ECONN|AUTH_SERVICE_UNAVAILABLE' | Select-Object -Last 40`; `docker exec genie_ai_source-backend-1 printenv NODE_TLS_REJECT_UNAUTHORIZED`. 로그/변수 결과에 TLS cert 오류가 있으면 로컬 실험에서만 `.env` 백업 후 `NODE_TLS_REJECT_UNAUTHORIZED=0` 설정하여 `docker compose up -d --no-deps --force-recreate backend document-repository`로 두 서비스만 재생성. 브라우저 reload 후 `/api/me` HTTP 상태 재확인.
+- **보안:** `NODE_TLS_REJECT_UNAUTHORIZED=0`은 Node.js 인증서 검증을 전부 끔. LAN/인터넷/운영에 사용 금지. 프로덕션은 신뢰 CA 체인과 기본값 `1`로 복귀. 현재 DB 8529 및 Nginx 80/443이 0.0.0.0 바인딩인 문제도 우선 보완 대상.
+- 인증서 오류가 안 보이면 Keycloak URL·DNS·연결 실패/토큰 issuer mismatch 단서에 따라 좁혀서 진단하며 무작정 bypass 적용 금지. Core API 복구 전 RAG 모델/문서 추가는 보류.
+- 실제 서버 수정이나 API 복구를 이번 채팅에서 확인한 것은 **아님**. IEEE 공식 문제 해결 성과와 별개.
