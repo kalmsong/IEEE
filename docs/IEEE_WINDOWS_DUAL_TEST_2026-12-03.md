@@ -300,3 +300,13 @@
 - **보안:** `NODE_TLS_REJECT_UNAUTHORIZED=0`은 Node.js 인증서 검증을 전부 끔. LAN/인터넷/운영에 사용 금지. 프로덕션은 신뢰 CA 체인과 기본값 `1`로 복귀. 현재 DB 8529 및 Nginx 80/443이 0.0.0.0 바인딩인 문제도 우선 보완 대상.
 - 인증서 오류가 안 보이면 Keycloak URL·DNS·연결 실패/토큰 issuer mismatch 단서에 따라 좁혀서 진단하며 무작정 bypass 적용 금지. Core API 복구 전 RAG 모델/문서 추가는 보류.
 - 실제 서버 수정이나 API 복구를 이번 채팅에서 확인한 것은 **아님**. IEEE 공식 문제 해결 성과와 별개.
+
+
+## 2026-12-03 · Backend OIDC discovery fetch 실패 원인 분리
+- 사용자 실제 Windows PowerShell backend logs에서 `[KeycloakAuth] Fetching OIDC discovery from https://localhost/auth/realms/genie/.well-known/openid-configuration` 확인. 이후 `Authentication service temporarily unavailable (... fetch failed)`가 반복. `docker exec ... printenv NODE_TLS_REJECT_UNAUTHORIZED`는 **`1`**, 따라서 서버-side TLS 검증이 활성화되어 있음.
+- 프런트 DevTools의 `/api/me`, `/api/chat/folders`, `/api/admin/system-health`, `/api/service-categories` 모두 503 및 Authentication service unavailable와 일치. **확정은 OIDC discovery fetch 실패**이며 그 하위 원인은 아직 로그만으로 확정 불가.
+- 공식 GENIE.AI Compose [Quickstart](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-deployer/)는 `localhost` 호스트 라우팅을 Compose `extra_hosts`가 처리한다고 설명. [Local self-signed TLS](https://genie-ai-7e342b.opensource.unicc.org/docs/configure/local-dev-self-signed/)는 Node backend `NODE_TLS_REJECT_UNAUTHORIZED=0`을 **로컬 개발 한정** TLS 우회값으로 문서화. 두 경우가 가능하므로 무조건 TLS 우회나 무조건 URL 변경을 권고하지 않음.
+- **진단 우선:** Backend 내부에서 Node.js native fetch를 호출해 구체 원인 `e.cause?.code`를 출력. `docker exec genie_ai_source-backend-1 node -e "fetch('https://localhost/auth/realms/genie/.well-known/openid-configuration').then(r=>console.log('HTTP:',r.status)).catch(e=>console.log('ERROR:',e.cause?.code||e.cause?.message||e.message))"`.
+- 결과가 `SELF_SIGNED_CERT_IN_CHAIN`/`UNABLE_TO_VERIFY_LEAF_SIGNATURE` 등 인증서 문제이면 로컬 신뢰 인증서 설치(`NODE_EXTRA_CA_CERTS`) 우선, 필요 시 단일 PC 실험용으로 `.env`의 `NODE_TLS_REJECT_UNAUTHORIZED=0` 후 백엔드/문서 저장소만 재생성하여 검증. `ECONNREFUSED`/`ENOTFOUND`이면 Compose localhost 라우팅을 검사하여 해당 주소 오류부터 교정. `HTTP:200`이라면 앱 프로세스의 런타임 설정/인증 미들웨어 추가 조사.
+- `NODE_TLS_REJECT_UNAUTHORIZED=0`은 토큰 전송에 대한 TLS 서버 신원 검증을 없애므로 LAN 및 운영 사용 금지. 원인 검사 전 광범위한 설정 변경, `down -v`, 비밀값 출력 금지.
+- 이번 OIDC 에러와 전체 GENIE.AI UI 실험은 IEEE v7 공식 Train 9/Test 600 답변 성적과 독립.
