@@ -216,3 +216,15 @@
 - **다음 단계:** 현재 소스 폴더에서 `docker compose up -d`를 한 번 수행(동일 작업 실행 중 중복 금지), 종료 결과 확인 후 `docker compose ps -a` 또는 `docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"`로 `backend`, `document-repository`, `nginx`, `kong-config`, `db-migrations` 상태 확인. `nginx` 호스트 바인딩 포트에 따라 로컬 HTTPS 접속을 점검하되 **UI 실접속은 미검증**.
 - 유지할 조건: `.env` 비공개, 로컬 테스트 SMTP 가상 주소/이메일 인증 비활성은 배포 금지, `docker compose down -v`·볼륨 삭제 금지, 불필요한 대형 모델 프로필 가동 금지. ArangoDB `0.0.0.0:8529` 노출을 추후 localhost로 축소.
 - IEEE 공식 Train 9 / Test 600 성능과 무관.
+
+
+## 2026-12-03 · GENIE.AI 핵심 서비스 기동 및 건강 상태 최종 확인
+
+**실측 근거:** 사용자 Windows PowerShell `docker compose up -d` 성공 결과 및 `docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"`.
+
+- 컨테이너 실제 `healthy`: `backend`, `frontend`, `document-repository`, `keycloak-config`, `keycloak`, `kong`, `postgres`, `redis-cache`, `arango-vector-db`, `nginx`, `victorialogs`, `clamav`. `otel-collector`는 `Up` (health 속성 미표시).
+- 초기화·마이그레이션 작업은 `Exited (0)`: `db-migrations`, `kong-migrations`, `postgres-init`, `kong-config`, `arango-vector-db-init`, `backend-init`, `document-repository-init`, `otel-collector-init`, `secrets-ssl-init`, `victorialogs-init`. 정상적으로 작업을 완료하고 종료한 one-shot 컨테이너임.
+- 로컬 리버스프록시 `nginx` 호스트 포트 매핑: `0.0.0.0:80->8080/tcp`, `0.0.0.0:443->8443/tcp`. 따라서 사용자의 같은 Windows PC 브라우저에서 `https://localhost` 또는 `http://localhost` 접근 시도 안내. 실제 HTTP 응답·로그인 UI 육안 확인·로그인·AI 추론은 **아직 미검증**, 정상 실행과 기능 완성을 혼동하지 않는다.
+- 보안: `arango-vector-db` 호스트 포트 `0.0.0.0:8529` 및 nginx `0.0.0.0:80,443`는 로컬 루프백뿐 아니라 외부 인터페이스에 바인딩되어 있음. 로컬 실험용에서는 방화벽 또는 localhost 바인딩으로 제한 필요. 이전 `.env` 로컬 테스트용 이메일 placeholder는 운영 구성으로 재사용 금지. 자체서명 인증서가 나타날 수 있으며 도메인 일치 여부 확인.
+- 설치 경험의 마찰: `.env` 비밀번호/메일 발신/모바일 ID 예시값, Kong Nginx 버퍼 문자열 타입 등으로 사용자 부담이 컸음. 차후 Windows 사전 점검·안전한 초기화 키트에서 이러한 알려진 필수 설정을 **컨테이너 실행 전에 검증**하는 개선 과제로 기록.
+- GENIE.AI 웹·DB 구성 성공은 IEEE v7 공식 Train 9 / Test 600의 101+ 근거 재현 성과를 뜻하지 않음. 해당 평가는 별도 진행.
