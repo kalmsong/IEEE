@@ -348,3 +348,12 @@
 - **높은 우선순위 보안 과제:** `NODE_TLS_REJECT_UNAUTHORIZED=0` 인증서 검증 우회는 로컬 테스트 한정. 운영/네트워크 접근 전 `NODE_EXTRA_CA_CERTS`와 적절한 CA 체인으로 전환하고 `1` 복구, ArangoDB `8529`, Nginx `80/443`의 `0.0.0.0` 포트 외부 노출 제한. 로컬 SMTP 검증 비활성·시험용 메일 주소도 운영에 사용 금지.
 - PowerShell 세션 환경변수 오버라이드는 영구 구성이 아니며 향후 Compose 재생성 시 `1`로 돌아갈 수 있음.
 - 공식 IEEE Test 600 답변 재현 후보 성능과 직접 관련 없음.
+
+
+## 2026-12-03 · GENIE 실사용성 저하 및 Ollama 오해 정리
+- 사용자는 TLS 임시 우회 후에도 "그래도 안되는거 같은데... 활용법 너무 불편하다. 이게 로컬에 올라마 설치안해서 그런가"라고 평가. 앞선 "이제 된다"는 응답만으로 전체 관리자 CRUD/RAG가 성공했다고 해석해서는 안 됨. **실제 앱 기능 동작은 재검증 필요**, 사용자 체감 사용성 불량 확인.
+- 공식 [Docker Compose profiles](https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/)에는 Core(인증, UI, API, DB), `opea`(ChatQnA, retriever, dataprep, embedding/reranker wrappers), `gpu-models`(vLLM, TEI embeddings/reranker)가 분리됨. **현재 사용자 이전 docker ps 목록에는 OPEA 및 gpu-models 없음**, 이 경우 RAG 채팅과 문서 인덱싱의 완전 동작은 기대 불가. 공식 [FAQ](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/faq/)도 core-only 상황에 대해 LLM이 없어 답변할 수 없음을 설명.
+- Ollama 설치 부재는 chat-model 서빙 선택지의 부재일 수는 있으나 **GENIE UI 복잡성, taxonomy CRUD, TLS 인증서 오류의 원인은 아님**. GENIE 표준 경로는 vLLM + TEI + OPEA이고 Ollama 설치만으로 검색/색인 전체가 연결되지 않음.
+- [GENIE Models Tab](https://genie-ai-7e342b.opensource.unicc.org/docs/knowledge-base/models/)의 Ollama/OpenAI-compatible endpoint 설정은 OKF 모델 기반 평가/curation 기능에 해당하며 챗 추론 및 Dataprep Pipeline endpoint 매핑은 현재 'planned'로 표시. 따라서 단순 Ollama 연결로 일반 RAG가 즉시 작동한다고 안내 금지.
+- 사용성 관점의 결정: IEEE Test 600 / Train 9 범용 계산·근거감사의 직접적인 해결책으로 GENIE 전체 구축을 우선하지 않음. 참고 기능은 지식 분류/문서 수집, 인용 연동, RAG 진단, 역할 분리. 실제 인터페이스를 직접 살펴보기 목적이면 full GPU model 다운로드에 앞서 작업 중단/경량 툴 비교. Windows의 상대적으로 빠른 문서 기반 로컬 UX 대안은 [AnythingLLM Desktop](https://docs.anythingllm.com/installation-desktop/overview) 또는 [Open WebUI](https://docs.openwebui.com/getting-started/) (후자는 Ollama/OpenAI-compatible 연결), 그러나 둘 다 IEEE 숫자 계산·감사 엔진의 대체는 아님.
+- 보안: 앞서 설정한 `NODE_TLS_REJECT_UNAUTHORIZED=0`는 임시 로컬 확인용으로만 유지; 외부 공개 전에 CA/1로 복귀, 0.0.0.0:80/443/8529 바인딩 별도 제한. 윈도우 원본 데이터/볼륨 삭제 금지.
