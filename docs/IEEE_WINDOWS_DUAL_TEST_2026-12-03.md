@@ -357,3 +357,16 @@
 - [GENIE Models Tab](https://genie-ai-7e342b.opensource.unicc.org/docs/knowledge-base/models/)의 Ollama/OpenAI-compatible endpoint 설정은 OKF 모델 기반 평가/curation 기능에 해당하며 챗 추론 및 Dataprep Pipeline endpoint 매핑은 현재 'planned'로 표시. 따라서 단순 Ollama 연결로 일반 RAG가 즉시 작동한다고 안내 금지.
 - 사용성 관점의 결정: IEEE Test 600 / Train 9 범용 계산·근거감사의 직접적인 해결책으로 GENIE 전체 구축을 우선하지 않음. 참고 기능은 지식 분류/문서 수집, 인용 연동, RAG 진단, 역할 분리. 실제 인터페이스를 직접 살펴보기 목적이면 full GPU model 다운로드에 앞서 작업 중단/경량 툴 비교. Windows의 상대적으로 빠른 문서 기반 로컬 UX 대안은 [AnythingLLM Desktop](https://docs.anythingllm.com/installation-desktop/overview) 또는 [Open WebUI](https://docs.openwebui.com/getting-started/) (후자는 Ollama/OpenAI-compatible 연결), 그러나 둘 다 IEEE 숫자 계산·감사 엔진의 대체는 아님.
 - 보안: 앞서 설정한 `NODE_TLS_REJECT_UNAUTHORIZED=0`는 임시 로컬 확인용으로만 유지; 외부 공개 전에 CA/1로 복귀, 0.0.0.0:80/443/8529 바인딩 별도 제한. 윈도우 원본 데이터/볼륨 삭제 금지.
+
+
+## 2026-12-03 · GENIE 설치 실험 중단 및 IEEE 풀이 엔진 우선 복귀
+
+**결정:** 사용자의 본래 GENIE.AI 검토 목적은 구조적 참고(카테고리, 문서 등록, 검색 출처, 권한 및 답변 검증)였고 전체 기능 운영/구축이 아니었다. 실제 Windows Docker/Keycloak/TLS 설정에 과도한 시간과 비용을 투입했으므로 **GENIE 설치·추론 스택 확장을 중단하고 IEEE 풀이기 자체 개발로 복귀**한다.
+
+- 현 상태: Core 웹/UI·Keycloak 접속 경험은 확인. Backend OIDC 요청의 `DEPTH_ZERO_SELF_SIGNED_CERT` 문제를 PowerShell 임시 `NODE_TLS_REJECT_UNAUTHORIZED=0`로 우회한 뒤 사용자가 일부 기능 성공 보고를 했으나, 이후 핵심 사용성이 여전히 불편/미작동이라고 평가. RAG/문서 인덱싱, OPEA, 모델 프로필은 구축하지 않았고 기능 완료라고 주장하지 않음.
+- GENIE에 추가 Ollama, GPU/vLLM, OPEA, TEI 설치 **하지 않음**. 동작 원리 분석은 공식 문서/소스 기반으로만 수행. 설치 산출/비밀값/DB/볼륨 삭제 지시 없음.
+- IEEE 현재 기준: [v7 검증](IEEE_ENGINE_V7_VALIDATION_2026-12-02.md)은 합성 조인 표현 48/48, 회귀 270/270을 보고하지만 **공식 Train 9 / Test 600 결과 미측정**. 이전 Test 최대 후보 34건은 답·근거의 완결성 미검증. 목표는 Test 101건 이상 동일 버전 원본 근거 재현 **후보**, 점수와 혼동 금지.
+- **다음 우선순위 1:** 기존 IEEE v7 실행 패키지 + 독립 원본 자료로 `run.py check-code`, `run.py bench-joins`, `Train 9`를 재현(기존 실행 중인 작업 있으면 중복 실행 금지). 실패 유형을 요청 분해/원천 연결/연산 계획/검증으로 분류.
+- **우선순위 2:** Train과 새 합성 데이터로만 Question+Context 요구사항을 대상·기간·단위·집계·비교 조건으로 분해하고 원본 시트/셀·표/필드 의미까지 연결하는 범용 엔진 개선. 임시 예외 패턴만 늘리지 않음.
+- **우선순위 3:** 동일 코드 버전의 Test 600은 읽기 전용 추론/근거 감사만 하고, 질문/원본을 튜닝에 이용하지 않음. 101+ 재현 후보를 목표로, 근거 불충분 항목은 보류. 검증 전 공개 배포/제출 금지.
+- **환경/보안 메모:** GENIE Node TLS 검증 0은 안전한 운영값이 아님. PC에서 서비스 사용하지 않을 경우 **`docker compose stop`으로 종료** 가능(볼륨·데이터 삭제 없음). GENIE 재개 시 CA 신뢰 설정과 원래 1 복구 및 외부 포트 바인딩 차단 필요. `docker compose down -v` 등 파괴적 정리 금지.
