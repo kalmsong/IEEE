@@ -263,3 +263,10 @@
 - core Compose는 웹·DB·인증·관리 앱에 필요한 서비스로, OPEA RAG stack과 gpu-models는 별도 프로필. 현재 GPU/모델 설치 실행·검증 없음. https://genie-ai-7e342b.opensource.unicc.org/docs/deploy/docker-compose-setup/
 - 외부 노출 `0.0.0.0:8529` 및 앱 80/443 보안 제한 필요. 로컬 Keycloak 이메일 인증 비활성은 운영용이 아님.
 - 이 관찰은 GENIE UI 자체의 기능 탐색이고 IEEE v7 공식 101+ answer candidates 목표에 대한 성과가 아님.
+
+
+## 2026-12-03 · 계정 설정과 Admin Dashboard 경로 혼동 수정
+- 사용자 제공 스크린샷은 GENIE.AI `Settings` 페이지로, Display(언어·테마·글꼴), Notifications, Account Management만 표시됨. 계정 유형은 `Standard Account`. 이 화면에는 `Knowledge Hierarchy`와 `Document Management`가 **없음**. 앞서 톱니바퀴를 눌러 관리자 메뉴로 가라고 안내한 것은 잘못이므로 정정함.
+- 공식 [Admin Dashboard](https://genie-ai-7e342b.opensource.unicc.org/docs/frontend/admin-dashboard/)에 별도 페이지 `/admin`와 Knowledge Hierarchy, Document Management, System Health 등 관리자 탭이 기술되어 있음. [Quickstart User](https://genie-ai-7e342b.opensource.unicc.org/docs/get-started/quickstart-user/)는 admin role이 없으면 Administration 링크가 숨겨진다고 설명. 인증/권한 상세 부분은 상위 docs의 설명과 일부 구현 세부가 모순될 수 있으므로 URL 접근만으로 역할이 적절한지 단정하지 않음.
+- 진단 우선순위: `https://localhost/admin`에 직접 접속하여 관리자 화면/권한 거부 여부 확인. `Standard Account`로는 관리자 권한이 없을 가능성이 크므로, 테스트 시 원래 설치 과정에서 provision된 `genie-admin` 계정(`GENIE_ADMIN_PASSWORD`는 비공개)을 사용. Keycloak 시스템 `admin` 계정과 혼동하지 말 것. 다른 계정에 admin role 부여는 꼭 필요한 경우에만 명시적으로 수행.
+- **현재 상태:** Web UI 로그인·Settings 렌더링 확인, Knowledge Hierarchy 관리 UI 접근과 RAG 기능은 여전히 미검증.
